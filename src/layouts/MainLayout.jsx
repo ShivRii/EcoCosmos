@@ -37,6 +37,7 @@ const navigation = [
 function MainLayout() {
   const [activePage, setActivePage] = useState('Overview')
   const [earthSection, setEarthSection] = useState('aqi')
+  const [scienceContext, setScienceContext] = useState('')
   const [studentProfile, setStudentProfile] = useState(
   () => getStudentProfile()
 )
@@ -49,15 +50,22 @@ function handleProfileSave(profile) {
 if (!studentProfile) {
   return <Onboarding onComplete={handleProfileSave} />
 }
+
+function handleExplainWithAI(context) {
+  setScienceContext(context)
+  setActivePage('AI Science Explainer')
+}
+
 function renderPage() {
   switch (activePage) {
     case 'Earth Explorer':
   return (
     <EarthExplorer
-      key={earthSection}
-      initialSection={earthSection}
-      studentProfile={studentProfile}
-    />
+  key={earthSection}
+  initialSection={earthSection}
+  studentProfile={studentProfile}
+  onExplain={handleExplainWithAI}
+/>
   )
 case 'Profile':
   return (
@@ -82,7 +90,9 @@ case 'AI Science Explainer':
         </p>
       </div>
 
-      <AIChat studentProfile={studentProfile} />
+      <AIChat studentProfile={studentProfile}
+      scienceContext={scienceContext}
+      />
     </section>
   )
 

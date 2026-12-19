@@ -13,7 +13,7 @@ import {
 import { fetchGlobalTemperature } from '../../services/api/globalTemperature'
 import { Thermometer, TrendingUp } from 'lucide-react'
 
-function TemperatureOverview() {
+function TemperatureOverview({ onExplain }) {
   const [temperatureData, setTemperatureData] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -37,7 +37,48 @@ function TemperatureOverview() {
   }, [])
 
   const latestRecord = temperatureData.at(-1)
+const previousRecord = temperatureData.at(-2)
 
+function handleExplain() {
+  if (!latestRecord || !previousRecord || !onExplain) return
+
+  const recentRecords = temperatureData
+    .slice(-10)
+    .map(
+      (record) =>
+        `${record.year}: ${record.anomaly.toFixed(2)} °C`
+    )
+    .join('\n')
+
+  const context = `
+DATASET: NASA GISS GISTEMP v4
+DATA TYPE: Annual global surface temperature anomalies
+UNIT: Degrees Celsius (°C)
+BASELINE: 1951–1980 average
+SOURCE: NASA Goddard Institute for Space Studies, GISTEMP v4
+DATA COVERAGE: ${temperatureData[0].year}–${latestRecord.year}
+
+LATEST COMPLETED YEAR:
+${latestRecord.year}: ${latestRecord.anomaly.toFixed(2)} °C
+
+PREVIOUS COMPLETED YEAR:
+${previousRecord.year}: ${previousRecord.anomaly.toFixed(2)} °C
+
+CHANGE FROM PREVIOUS YEAR:
+${(latestRecord.anomaly - previousRecord.anomaly).toFixed(2)} °C
+
+LATEST 10 ANNUAL RECORDS:
+${recentRecords}
+
+INSTRUCTIONS:
+Use these supplied observations for your explanation.
+Distinguish temperature anomaly from absolute temperature.
+Do not invent missing values or claim this is live data.
+Explain the comparison at the student's learning level.
+`
+
+  onExplain(context.trim())
+}
   return (
     <section className="mt-8 rounded-2xl border border-white/[0.08] bg-[#101216] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.18)] md:p-7">
 
@@ -222,7 +263,15 @@ function TemperatureOverview() {
               </span>
             </div>
           </div>
-
+{/* AI Dataset Explanation */}
+<button
+  type="button"
+  onClick={handleExplain}
+  disabled={!onExplain || temperatureData.length < 2}
+  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3 text-sm font-medium text-[#A9D9E8] transition hover:bg-[#A9D9E8]/[0.13] disabled:cursor-not-allowed disabled:opacity-40"
+>
+  Explain this dataset with AI
+</button>
           {/* Scientific Information */}
           <div className="mt-6 border-t border-white/[0.08] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">

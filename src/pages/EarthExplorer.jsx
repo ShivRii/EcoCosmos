@@ -28,6 +28,7 @@ const earthLearning = {
 function EarthExplorer({
   initialSection = 'aqi',
   studentProfile,
+  onExplain,
 }) {
   const aqiRef = useRef(null)
   const temperatureRef = useRef(null)
@@ -94,7 +95,7 @@ function EarthExplorer({
       </div>
 
       <div ref={temperatureRef} className="scroll-mt-8">
-        <TemperatureOverview />
+        <TemperatureOverview onExplain={onExplain} />
       </div>
     </div>
   )
