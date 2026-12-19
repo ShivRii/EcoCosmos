@@ -1,4 +1,5 @@
-const TEMPERATURE_API = '/api/nasa-temperature'
+
+const TEMPERATURE_API = '/data/gistemp-v4.csv'
 
 export async function fetchGlobalTemperature() {
   const response = await fetch(TEMPERATURE_API)
@@ -8,7 +9,6 @@ export async function fetchGlobalTemperature() {
   }
 
   const csv = await response.text()
-
   const lines = csv.split(/\r?\n/)
 
   const headerIndex = lines.findIndex((line) =>
