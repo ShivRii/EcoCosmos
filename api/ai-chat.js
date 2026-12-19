@@ -139,7 +139,7 @@ ${question.trim()}`
       body: JSON.stringify({
         model: GROQ_MODEL,
         messages,
-        max_completion_tokens: 1200,
+        max_completion_tokens: 3000,
         reasoning_effort: 'medium',
       }),
       signal: AbortSignal.timeout(25000),
