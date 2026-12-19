@@ -1,0 +1,293 @@
+
+import { useEffect, useState } from 'react'
+import {
+  Orbit,
+  Activity,
+  ShieldAlert,
+  RefreshCw,
+  ExternalLink,
+} from 'lucide-react'
+
+const NASA_API = 'https://api.nasa.gov'
+const API_KEY = 'DEMO_KEY'
+
+function SpaceExplorer() {
+  const [asteroids, setAsteroids] = useState([])
+  const [solarFlares, setSolarFlares] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [asteroidError, setAsteroidError] = useState('')
+  const [solarError, setSolarError] = useState('')
+
+  
+async function loadSpaceData() {
+  setLoading(true)
+  setAsteroidError('')
+  setSolarError('')
+
+  const today = new Date().toISOString().slice(0, 10)
+
+  try {
+    const response = await fetch(
+      `${NASA_API}/neo/rest/v1/feed?start_date=${today}&end_date=${today}&api_key=${API_KEY}`
+    )
+
+    if (!response.ok) {
+      throw new Error(`NASA NeoWs error: ${response.status}`)
+    }
+
+    const data = await response.json()
+    setAsteroids(data.near_earth_objects?.[today] || [])
+  } catch (err) {
+    setAsteroidError(err.message)
+    setAsteroids([])
+  }
+
+  try {
+    const response = await fetch(
+      `${NASA_API}/DONKI/FLR?startDate=${today}&endDate=${today}&api_key=${API_KEY}`
+    )
+
+    if (!response.ok) {
+      throw new Error(`NASA DONKI error: ${response.status}`)
+    }
+
+    const data = await response.json()
+    setSolarFlares(Array.isArray(data) ? data : [])
+  } catch (err) {
+    setSolarError(err.message)
+    setSolarFlares([])
+  }
+
+  setLoading(false)
+}
+
+
+  useEffect(() => {
+    loadSpaceData()
+  }, [])
+
+  const hazardousCount = asteroids.filter(
+    (asteroid) => asteroid.is_potentially_hazardous_asteroid
+  ).length
+
+  return (
+    <div className="space-y-8">
+      <section>
+        <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
+          SPACE SCIENCE
+        </p>
+
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold">
+              Space Explorer
+            </h1>
+            <p className="mt-2 text-sm text-[#858D97]">
+              Explore near-Earth asteroids and solar activity using NASA observations.
+            </p>
+          </div>
+
+          <button
+            onClick={loadSpaceData}
+            disabled={loading}
+            className="flex items-center gap-2 rounded-xl border border-white/[0.1] px-4 py-2 text-xs text-[#A9D9E8] hover:bg-white/[0.05] disabled:opacity-50"
+          >
+            <RefreshCw size={14} />
+            Refresh
+          </button>
+        </div>
+      </section>
+
+    
+
+      <section className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
+          <Orbit className="text-[#A9D9E8]" size={20} />
+          <p className="mt-4 text-2xl font-semibold">
+            {loading ? '—' : asteroids.length}
+          </p>
+          <p className="mt-1 text-xs text-[#858D97]">
+            Near-Earth asteroids listed today
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
+          <ShieldAlert className="text-[#A9D9E8]" size={20} />
+          <p className="mt-4 text-2xl font-semibold">
+            {loading ? '—' : hazardousCount}
+          </p>
+          <p className="mt-1 text-xs text-[#858D97]">
+            Classified as potentially hazardous
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
+          <Activity className="text-[#A9D9E8]" size={20} />
+          <p className="mt-4 text-2xl font-semibold">
+            {loading ? '—' : solarFlares.length}
+          </p>
+          <p className="mt-1 text-xs text-[#858D97]">
+            Solar flares reported today
+          </p>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5">
+        <div className="mb-5">
+          <h2 className="text-lg font-semibold">
+            Near-Earth Asteroids
+          </h2>
+          <p className="mt-1 text-xs text-[#858D97]">
+            NASA Near Earth Object Web Service
+          </p>
+        </div>
+
+        {loading ? (
+          <p className="text-sm text-[#858D97]">
+            Loading asteroid observations...
+          </p>
+        ) : asteroidError ? (
+  <p className="text-sm text-red-400">{asteroidError}</p>
+) : asteroids.length === 0 ? (
+          <p className="text-sm text-[#858D97]">
+            No asteroid records were returned for this date.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {asteroids.map((asteroid) => {
+              const approach = asteroid.close_approach_data?.[0]
+              const diameter = asteroid.estimated_diameter?.meters
+
+              return (
+                <div
+                  key={asteroid.id}
+                  className="rounded-xl border border-white/[0.07] bg-[#15191F] p-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-medium">
+                        {asteroid.name}
+                      </h3>
+                      <p className="mt-1 text-xs text-[#858D97]">
+                        Estimated diameter:{' '}
+                        {diameter
+                          ? `${diameter.estimated_diameter_min.toFixed(1)}–${diameter.estimated_diameter_max.toFixed(1)} m`
+                          : 'Unavailable'}
+                      </p>
+                    </div>
+
+                    <span className={`rounded-full px-3 py-1 text-[10px] ${
+                      asteroid.is_potentially_hazardous_asteroid
+                        ? 'bg-red-400/10 text-red-300'
+                        : 'bg-white/[0.06] text-[#A9D9E8]'
+                    }`}>
+                      {asteroid.is_potentially_hazardous_asteroid
+                        ? 'Potentially hazardous'
+                        : 'Not classified as hazardous'}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
+                    <div>
+                      <p className="text-[#737B85]">Miss distance</p>
+                      <p className="mt-1 text-white">
+                        {approach
+                          ? `${Number(approach.miss_distance.kilometers).toLocaleString('en-US', { maximumFractionDigits: 0 })} km`
+                          : 'Unavailable'}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[#737B85]">Relative velocity</p>
+                      <p className="mt-1 text-white">
+                        {approach
+                          ? `${Number(approach.relative_velocity.kilometers_per_hour).toLocaleString('en-US', { maximumFractionDigits: 0 })} km/h`
+                          : 'Unavailable'}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[#737B85]">Close approach</p>
+                      <p className="mt-1 text-white">
+                        {approach?.close_approach_date || 'Unavailable'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <a
+                    href={asteroid.nasa_jpl_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 text-xs text-[#A9D9E8] hover:text-white"
+                  >
+                    NASA JPL details
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5">
+        <h2 className="text-lg font-semibold">
+          Solar Activity
+        </h2>
+        <p className="mt-1 text-xs text-[#858D97]">
+          Solar flare reports from NASA DONKI
+        </p>
+
+        {loading ? (
+          <p className="mt-5 text-sm text-[#858D97]">
+            Loading solar observations...
+          </p>
+        ) : solarError ? (
+  <p className="text-sm text-red-400">{solarError}</p>
+) : solarFlares.length === 0 ? (
+          <p className="mt-5 text-sm text-[#858D97]">
+            No solar flare reports returned for this date.
+          </p>
+        ) : (
+          <div className="mt-5 space-y-3">
+            {solarFlares.map((flare, index) => (
+              <div
+                key={flare.flrID || index}
+                className="rounded-xl border border-white/[0.07] bg-[#15191F] p-4"
+              >
+                <p className="text-sm font-medium">
+                  Solar flare — {flare.classType || 'Class unavailable'}
+                </p>
+                <p className="mt-2 text-xs text-[#858D97]">
+                  Start: {flare.beginTime || 'Unavailable'}
+                </p>
+                <p className="mt-1 text-xs text-[#858D97]">
+                  Peak: {flare.peakTime || 'Unavailable'}
+                </p>
+                {flare.link && (
+                  <a
+                    href={flare.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-2 text-xs text-[#A9D9E8]"
+                  >
+                    View NASA report
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <p className="text-[10px] leading-5 text-[#737B85]">
+        Sources: NASA NeoWs and NASA DONKI. Data availability depends on
+        NASA API access. Potentially hazardous classification does not
+        mean an asteroid is predicted to hit Earth.
+      </p>
+    </div>
+  )
+}
+
+export default SpaceExplorer
