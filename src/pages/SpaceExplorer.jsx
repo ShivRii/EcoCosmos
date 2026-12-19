@@ -8,8 +8,6 @@ import {
   ExternalLink,
 } from 'lucide-react'
 
-const NASA_API = 'https://api.nasa.gov'
-const API_KEY = 'DEMO_KEY'
 
 function SpaceExplorer() {
   const [asteroids, setAsteroids] = useState([])
@@ -24,47 +22,86 @@ async function loadSpaceData() {
   setAsteroidError('')
   setSolarError('')
 
-  const today = new Date().toISOString().slice(0, 10)
+  // Use the browser's local date
+  const now = new Date()
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-')
 
   try {
     const response = await fetch(
-      `${NASA_API}/neo/rest/v1/feed?start_date=${today}&end_date=${today}&api_key=${API_KEY}`
+      `/api/space-data?date=${today}`
     )
 
+    const data = await response.json()
+
     if (!response.ok) {
-      throw new Error(`NASA NeoWs error: ${response.status}`)
+      throw new Error(data.error || 'Unable to load NASA data.')
     }
 
-    const data = await response.json()
-    setAsteroids(data.near_earth_objects?.[today] || [])
+    setAsteroids(data.asteroids || [])
+    setSolarFlares(data.solarFlares || [])
+
+    setAsteroidError(data.asteroidError || '')
+    setSolarError(data.solarError || '')
   } catch (err) {
     setAsteroidError(err.message)
-    setAsteroids([])
-  }
-
-  try {
-    const response = await fetch(
-      `${NASA_API}/DONKI/FLR?startDate=${today}&endDate=${today}&api_key=${API_KEY}`
-    )
-
-    if (!response.ok) {
-      throw new Error(`NASA DONKI error: ${response.status}`)
-    }
-
-    const data = await response.json()
-    setSolarFlares(Array.isArray(data) ? data : [])
-  } catch (err) {
     setSolarError(err.message)
+    setAsteroids([])
     setSolarFlares([])
+  } finally {
+    setLoading(false)
   }
-
-  setLoading(false)
 }
 
 
+
   useEffect(() => {
-    loadSpaceData()
-  }, [])
+  let active = true
+
+  async function initialLoad() {
+    try {
+      const now = new Date()
+      const today = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0'),
+      ].join('-')
+
+      const response = await fetch(
+        `/api/space-data?date=${today}`
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to load NASA data.')
+      }
+
+      if (active) {
+        setAsteroids(data.asteroids || [])
+        setSolarFlares(data.solarFlares || [])
+        setAsteroidError(data.asteroidError || '')
+        setSolarError(data.solarError || '')
+      }
+    } catch (err) {
+      if (active) {
+        setAsteroidError(err.message)
+        setSolarError(err.message)
+      }
+    } finally {
+      if (active) setLoading(false)
+    }
+  }
+
+  initialLoad()
+
+  return () => {
+    active = false
+  }
+}, [])
 
   const hazardousCount = asteroids.filter(
     (asteroid) => asteroid.is_potentially_hazardous_asteroid
