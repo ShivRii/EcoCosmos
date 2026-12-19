@@ -76,7 +76,10 @@ case 'Profile':
     />
   )
 case 'Space Explorer':
-  return <SpaceExplorer studentProfile={studentProfile} />
+  return <SpaceExplorer
+  studentProfile={studentProfile}
+  onExplain={handleExplainWithAI}
+/>
 
 case 'AI Science Explainer':
   return (

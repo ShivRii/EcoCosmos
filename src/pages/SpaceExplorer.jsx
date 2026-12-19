@@ -6,10 +6,11 @@ import {
   ShieldAlert,
   RefreshCw,
   ExternalLink,
+  Sparkles
 } from 'lucide-react'
 import { getLearningProfile } from '../utils/learningEngine'
 
-function SpaceExplorer({ studentProfile }) {
+function SpaceExplorer({ studentProfile, onExplain }) {
     const [asteroids, setAsteroids] = useState([])
   const [solarFlares, setSolarFlares] = useState([])
   const [loading, setLoading] = useState(true)
@@ -40,6 +41,63 @@ function SpaceExplorer({ studentProfile }) {
   }
 
   const currentLearning = spaceLearning[classLevel] || spaceLearning[9]
+  function explainAsteroidData() {
+  if (!asteroids.length || !onExplain) return
+
+  const observations = asteroids.map((asteroid) => {
+    const approach = asteroid.close_approach_data?.[0]
+    const diameter = asteroid.estimated_diameter?.meters
+
+    return {
+      name: asteroid.name,
+      diameter_min_m: diameter?.estimated_diameter_min ?? null,
+      diameter_max_m: diameter?.estimated_diameter_max ?? null,
+      miss_distance_km: approach?.miss_distance?.kilometers ?? null,
+      relative_velocity_kmh:
+        approach?.relative_velocity?.kilometers_per_hour ?? null,
+      close_approach_date: approach?.close_approach_date ?? null,
+      potentially_hazardous:
+        asteroid.is_potentially_hazardous_asteroid,
+    }
+  })
+
+  onExplain(`
+DATASET: NASA Near Earth Object Web Service (NeoWs)
+DATA TYPE: Near-Earth asteroid observations
+OBSERVATIONS:
+${JSON.stringify(observations, null, 2)}
+
+INSTRUCTIONS:
+Explain these actual asteroid observations at the student's class level.
+Interpret diameter, miss distance, relative velocity and hazardous classification.
+Use the supplied values and units.
+Do not invent missing values or imply that potentially hazardous means an impact is predicted.
+`)
+}
+
+function explainSolarData() {
+  if (!solarFlares.length || !onExplain) return
+
+  const observations = solarFlares.map((flare) => ({
+    classification: flare.classType ?? null,
+    begin_time: flare.beginTime ?? null,
+    peak_time: flare.peakTime ?? null,
+    nasa_report: flare.link ?? null,
+  }))
+
+  onExplain(`
+DATASET: NASA DONKI
+DATA TYPE: Solar flare observations
+OBSERVATIONS:
+${JSON.stringify(observations, null, 2)}
+
+INSTRUCTIONS:
+Explain these actual solar flare observations at the student's class level.
+Explain flare classifications and their scientific significance.
+Use the supplied observations only.
+Do not invent missing values, dates or solar events.
+`)
+}
   
 async function loadSpaceData() {
   setLoading(true)
@@ -257,8 +315,19 @@ async function loadSpaceData() {
                         {diameter
                           ? `${diameter.estimated_diameter_min.toFixed(1)}–${diameter.estimated_diameter_max.toFixed(1)} m`
                           : 'Unavailable'}
+
+                          <button
+  type="button"
+  onClick={explainAsteroidData}
+  disabled={!onExplain}
+  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3 text-sm font-medium text-[#A9D9E8] transition hover:bg-[#A9D9E8]/[0.13]"
+>
+  <Sparkles size={15} />
+  Explain asteroid observations with AI
+</button>
                       </p>
                     </div>
+
 
                     <span className={`rounded-full px-3 py-1 text-[10px] ${
                       asteroid.is_potentially_hazardous_asteroid
@@ -314,6 +383,7 @@ async function loadSpaceData() {
         )}
       </section>
 
+
       <section className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5">
         <h2 className="text-lg font-semibold">
           Solar Activity
@@ -341,6 +411,7 @@ async function loadSpaceData() {
               >
                 <p className="text-sm font-medium">
                   Solar flare — {flare.classType || 'Class unavailable'}
+
                 </p>
                 <p className="mt-2 text-xs text-[#858D97]">
                   Start: {flare.beginTime || 'Unavailable'}
@@ -359,6 +430,15 @@ async function loadSpaceData() {
                     <ExternalLink size={12} />
                   </a>
                 )}
+                <button
+  type="button"
+  onClick={explainSolarData}
+  disabled={!onExplain}
+  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3 text-sm font-medium text-[#A9D9E8] transition hover:bg-[#A9D9E8]/[0.13]"
+>
+  <Sparkles size={15} />
+  Explain solar activity with AI
+</button>
               </div>
             ))}
           </div>
