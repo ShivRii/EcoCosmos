@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     `https://api.nasa.gov/neo/rest/v1/feed?start_date=${date}&end_date=${date}&api_key=${apiKey}`
 
   const solarURL =
-    `https://api.nasa.gov/DONKI/FLR?startDate=${date}&endDate=${date}&api_key=${apiKey}`
+  `https://ccmc.gsfc.nasa.gov/DONKI-API/get/FLR?startDate=${date}&endDate=${date}`
 
   const [asteroidResult, solarResult] = await Promise.allSettled([
     fetchNASAData(asteroidURL),
