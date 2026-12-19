@@ -1,11 +1,11 @@
 import { getLearningProfile } from '../utils/learningEngine'
+import AIChat from '../components/ai/AIChat'
 import { useEffect, useState } from 'react'
 import EarthScene from '../components/dashboard/EarthScene'
 import {
   Activity,
   Thermometer,
   Orbit,
-  Sparkles,
   ArrowUpRight,
 } from 'lucide-react'
 import {
@@ -332,34 +332,12 @@ function Dashboard({ onNavigate, studentProfile }) {
         </div>
 
         {/* AI Assistant Panel */}
-        <aside className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5">
-          <div className="flex items-center gap-2 text-[#A9D9E8]">
-            <Sparkles size={17} />
-            <span className="text-[10px] font-semibold tracking-[0.15em]">
-              AI SCIENCE ASSISTANT
-            </span>
-          </div>
-
-          <h2 className="mt-5 text-lg font-semibold">
-            Curious about science?
-          </h2>
-
-          <p className="mt-3 text-sm leading-6 text-[#858D97]">
-            Ask questions about Earth's climate, the atmosphere,
-            space and scientific discoveries.
-          </p>
-
-          <div className="mt-6 rounded-xl border border-white/[0.07] bg-[#191D23] p-4">
-            <p className="text-xs text-[#A9D9E8]">
-              AI integration pending
-            </p>
-
-            <p className="mt-2 text-xs leading-5 text-[#858D97]">
-              The science assistant will be available after
-              its AI service is configured.
-            </p>
-          </div>
-        </aside>
+        {/* AI Assistant Panel */}
+<AIChat
+  studentProfile={studentProfile}
+  compact
+  onExpand={() => onNavigate('AI Science Explainer')}
+/>
       </div>
     </div>
   )

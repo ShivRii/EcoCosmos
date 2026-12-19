@@ -1,3 +1,4 @@
+import AIChat from '../components/ai/AIChat'
 import Onboarding from '../pages/Onboarding'
 import Profile from '../pages/Profile'
 import {
@@ -71,11 +72,17 @@ case 'Space Explorer':
 
 case 'AI Science Explainer':
   return (
-    <section className="rounded-xl border border-white/[0.08] bg-[#101216] p-6">
-      <h1 className="text-xl font-semibold">{activePage}</h1>
-      <p className="mt-3 text-sm text-[#858D97]">
-        This section is under development.
-      </p>
+    <section className="mx-auto w-full max-w-5xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold text-white">
+          AI Science Explainer
+        </h1>
+        <p className="mt-2 text-sm text-[#858D97]">
+          Explore science through personalised AI explanations.
+        </p>
+      </div>
+
+      <AIChat studentProfile={studentProfile} />
     </section>
   )
 
