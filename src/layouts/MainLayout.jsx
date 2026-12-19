@@ -1,3 +1,9 @@
+import Onboarding from '../pages/Onboarding'
+import Profile from '../pages/Profile'
+import {
+  getStudentProfile,
+  saveStudentProfile,
+} from '../utils/studentProfile'
 import SpaceExplorer from '../pages/SpaceExplorer'
 import { useState } from 'react'
 import Dashboard from '../pages/Dashboard'
@@ -26,20 +32,42 @@ const navigation = [
   { name: 'Profile', icon: UserRound },
 ]
 
+
 function MainLayout() {
   const [activePage, setActivePage] = useState('Overview')
   const [earthSection, setEarthSection] = useState('aqi')
+  const [studentProfile, setStudentProfile] = useState(
+  () => getStudentProfile()
+)
+
+function handleProfileSave(profile) {
+  const savedProfile = saveStudentProfile(profile)
+  setStudentProfile(savedProfile)
+}
+
+if (!studentProfile) {
+  return <Onboarding onComplete={handleProfileSave} />
+}
 function renderPage() {
   switch (activePage) {
     case 'Earth Explorer':
-     return (
-  <EarthExplorer
-    key={earthSection}
-    initialSection={earthSection}
-  />
-)
+  return (
+    <EarthExplorer
+      key={earthSection}
+      initialSection={earthSection}
+      studentProfile={studentProfile}
+    />
+  )
+case 'Profile':
+  return (
+    <Profile
+      profile={studentProfile}
+      onSave={handleProfileSave}
+      onBack={() => setActivePage('Overview')}
+    />
+  )
 case 'Space Explorer':
-  return <SpaceExplorer />
+  return <SpaceExplorer studentProfile={studentProfile} />
 
 case 'AI Science Explainer':
   return (
@@ -58,6 +86,7 @@ case 'AI Science Explainer':
             setActivePage(page)
             if (section) setEarthSection(section)
           }}
+          studentProfile={studentProfile}
         />
       )
   }

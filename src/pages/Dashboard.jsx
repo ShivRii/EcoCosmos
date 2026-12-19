@@ -1,4 +1,4 @@
-
+import { getLearningProfile } from '../utils/learningEngine'
 import { useEffect, useState } from 'react'
 import EarthScene from '../components/dashboard/EarthScene'
 import {
@@ -44,7 +44,32 @@ function getAQICategory(value) {
   return 'Hazardous'
 }
 
-function Dashboard({ onNavigate }) {
+function Dashboard({ onNavigate, studentProfile }) {
+  const classLevel = studentProfile?.classLevel || '9'
+  const learningProfile = getLearningProfile(classLevel)
+
+  const learningInsights = {
+    5: {
+      title: 'Why is Earth getting warmer?',
+      description:
+        'Earth is like a blanket-wrapped planet. Some gases trap heat and make it warmer.',
+      activity: 'Discover how our atmosphere works.',
+    },
+    9: {
+      title: 'Understanding the greenhouse effect',
+      description:
+        'Greenhouse gases absorb and re-emit infrared radiation, influencing Earth’s energy balance.',
+      activity: 'Explore the relationship between greenhouse gases and temperature.',
+    },
+    11: {
+      title: 'Earth’s energy balance',
+      description:
+        'Climate change involves changes in radiative forcing, energy absorption and outgoing longwave radiation.',
+      activity: 'Investigate temperature anomalies and climate trends.',
+    },
+  }
+
+  const currentInsight = learningInsights[classLevel] || learningInsights[9]
   const [aqi, setAqi] = useState(null)
   const [aqiLoading, setAqiLoading] = useState(true)
   const [aqiError, setAqiError] = useState('')
@@ -120,13 +145,50 @@ function Dashboard({ onNavigate }) {
         </p>
 
         <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
-          Explore Our Universe.
+          {studentProfile?.name
+  ? `Welcome, ${studentProfile.name}.`
+  : 'Explore Our Universe.'}
         </h1>
 
         <p className="mt-2 text-sm text-[#858D97]">
           Explore Earth. Discover Space. Understand Science.
         </p>
       </section>
+
+            {/* Welcome */}
+      <section>
+        {/* Existing welcome content stays here */}
+      </section>
+
+      {/* Class-Adaptive Learning */}
+<section className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
+  <div className="flex flex-wrap items-center justify-between gap-3">
+    <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
+      YOUR LEARNING TRACK · CLASS {classLevel}
+    </p>
+
+    <span className="rounded-full border border-white/[0.08] px-3 py-1 text-[10px] text-[#A9D9E8]">
+      {learningProfile.level}
+    </span>
+  </div>
+
+  <h2 className="mt-4 text-lg font-semibold">
+    {currentInsight.title}
+  </h2>
+
+  <p className="mt-2 max-w-2xl text-sm leading-6 text-[#858D97]">
+    {currentInsight.description}
+  </p>
+
+  <p className="mt-4 text-xs text-[#A9D9E8]">
+    {currentInsight.activity}
+  </p>
+</section>
+
+      {/* PASTE CLASS-ADAPTIVE LEARNING SECTION HERE */}
+
+      {/* Main Dashboard */}
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]"></div>
 
       {/* Main Dashboard */}
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">

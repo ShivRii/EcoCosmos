@@ -7,15 +7,39 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react'
+import { getLearningProfile } from '../utils/learningEngine'
 
-
-function SpaceExplorer() {
-  const [asteroids, setAsteroids] = useState([])
+function SpaceExplorer({ studentProfile }) {
+    const [asteroids, setAsteroids] = useState([])
   const [solarFlares, setSolarFlares] = useState([])
   const [loading, setLoading] = useState(true)
   const [asteroidError, setAsteroidError] = useState('')
   const [solarError, setSolarError] = useState('')
+  const classLevel = studentProfile?.classLevel || '9'
+  const learningProfile = getLearningProfile(classLevel)
 
+  const spaceLearning = {
+    5: {
+      title: 'A Journey Through Our Solar System',
+      description:
+        'Asteroids are rocky objects that travel around the Sun. Solar flares are powerful bursts of energy from the Sun.',
+      focus: 'Discover what asteroids and the Sun can teach us about space.',
+    },
+    9: {
+      title: 'Understanding Near-Earth Objects',
+      description:
+        'Asteroids follow orbital paths around the Sun. Solar flares release energy that can affect Earth’s space environment.',
+      focus: 'Understand asteroid orbits, close approaches and solar activity.',
+    },
+    11: {
+      title: 'Orbital Mechanics and Solar Physics',
+      description:
+        'Study near-Earth object trajectories, orbital parameters and solar flare classifications through scientific observations.',
+      focus: 'Analyse orbital distances, relative velocities and solar event classifications.',
+    },
+  }
+
+  const currentLearning = spaceLearning[classLevel] || spaceLearning[9]
   
 async function loadSpaceData() {
   setLoading(true)
@@ -135,7 +159,30 @@ async function loadSpaceData() {
         </div>
       </section>
 
-    
+          {/* Class-Adaptive Space Learning */}
+      <section className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
+            YOUR LEARNING TRACK · CLASS {classLevel}
+          </p>
+
+          <span className="rounded-full border border-white/[0.08] px-3 py-1 text-[10px] text-[#A9D9E8]">
+            {learningProfile.level}
+          </span>
+        </div>
+
+        <h2 className="mt-4 text-lg font-semibold">
+          {currentLearning.title}
+        </h2>
+
+        <p className="mt-2 text-sm leading-6 text-[#858D97]">
+          {currentLearning.description}
+        </p>
+
+        <p className="mt-4 text-xs text-[#A9D9E8]">
+          Learning focus: {currentLearning.focus}
+        </p>
+      </section>
 
       <section className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
