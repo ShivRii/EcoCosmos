@@ -2,28 +2,39 @@
 import {
   searchNASAImages,
   searchWikimediaImages,
+  searchPixabayImages,
 } from './scienceMedia'
 
 const CHAPTER_CONFIG = {
   beginning: {
-    nasa: 'Earth from space',
-    wikimedia: 'Earth planet from space',
+    topic: 'Earth planet origin from space',
+    child: 'Earth globe planet cartoon educational illustration',
+    intermediate: 'Earth from space atmosphere continents educational diagram',
+    advanced: 'Earth observation satellite global systems scientific visualization',
   },
   climate: {
-    nasa: 'Earth climate glaciers atmosphere',
-    wikimedia: 'climate change glacier retreat',
+    topic: 'climate glaciers global warming',
+    child: 'global warming melting glacier cartoon educational illustration',
+    intermediate: 'climate change glacier retreat comparison educational diagram',
+    advanced: 'glacier retreat climate research satellite scientific visualization',
   },
   space: {
-    nasa: 'space exploration spacecraft planetary missions',
-    wikimedia: 'space exploration spacecraft',
+    topic: 'space exploration spacecraft planets missions',
+    child: 'cartoon planets astronauts solar system rocket educational illustration',
+    intermediate: 'space exploration spacecraft planetary mission educational diagram',
+    advanced: 'NASA planetary mission spacecraft scientific imagery',
   },
   planet: {
-    nasa: 'Earth oceans forests biodiversity',
-    wikimedia: 'ocean coral reef rainforest biodiversity',
+    topic: 'Earth oceans forests biodiversity ecosystems',
+    child: 'cartoon Earth ocean coral reef rainforest educational illustration',
+    intermediate: 'ocean ecosystems rainforest biodiversity educational diagram',
+    advanced: 'Earth biodiversity ocean ecosystem scientific visualization',
   },
   future: {
-    nasa: 'Earth climate future visualization',
-    wikimedia: 'climate change scientific visualization',
+    topic: 'Earth future climate scientific visualization',
+    child: 'Earth future climate cartoon educational illustration',
+    intermediate: 'future climate scenarios educational scientific diagram',
+    advanced: 'climate projections Earth system scientific visualization',
   },
 }
 
@@ -32,16 +43,19 @@ const CLASS_VISUAL_SETTINGS = {
     mode: 'simple',
     annotations: 'minimal',
     emphasis: 'recognition',
+    visualStyle: 'illustrated',
   },
   9: {
     mode: 'exploratory',
     annotations: 'moderate',
     emphasis: 'comparison',
+    visualStyle: 'educational-realistic',
   },
   11: {
     mode: 'analytical',
     annotations: 'detailed',
     emphasis: 'scientific-analysis',
+    visualStyle: 'scientific',
   },
 }
 
@@ -59,16 +73,45 @@ function uniqueImages(images) {
 
   return images.filter((image) => {
     if (!image?.imageUrl || !image?.pageUrl) return false
-    if (seen.has(image.imageUrl)) return false
 
-    seen.add(image.imageUrl)
+    const key = image.imageUrl.split('?')[0]
+
+    if (seen.has(key)) return false
+
+    seen.add(key)
     return true
   })
 }
 
+function shuffleImages(images) {
+  const shuffled = [...images]
+
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+
+  return shuffled
+}
+
+function isRelevantPixabayImage(image, chapter) {
+  const text = `${image.title || ''} ${image.description || ''}`.toLowerCase()
+
+  const keywords = {
+    beginning: ['earth', 'globe', 'planet', 'world'],
+    climate: ['climate', 'glacier', 'global warming', 'environment', 'ice'],
+    space: ['space', 'planet', 'astronaut', 'rocket', 'solar', 'saturn', 'galaxy'],
+    planet: ['earth', 'ocean', 'coral', 'reef', 'forest', 'rainforest', 'biodiversity'],
+    future: ['earth', 'climate', 'environment', 'future', 'planet', 'warming'],
+  }
+
+  return keywords[chapter].some((keyword) => text.includes(keyword))
+}
+
 /**
- * Fetch real public imagery for an individual story chapter.
- * Provider failures do not prevent results from the other provider.
+ * Retrieves class-adaptive public science imagery.
+ * Class 5 prioritizes Pixabay illustrations.
+ * Classes 9 and 11 prioritize NASA and Wikimedia.
  */
 export async function getScienceVisuals({
   chapter,
@@ -78,32 +121,33 @@ export async function getScienceVisuals({
   environmentalMilestones = [],
 }) {
   const chapterId = normalizeChapter(chapter)
-  const config = CHAPTER_CONFIG[chapterId]
   const selectedClass = normalizeClass(classLevel)
+  const config = CHAPTER_CONFIG[chapterId]
 
-  let nasaQuery = config.nasa
-  let wikimediaQuery = config.wikimedia
+  let nasaQuery = config.topic
+  let wikimediaQuery =
+    selectedClass === '5'
+      ? config.child
+      : selectedClass === '11'
+        ? config.advanced
+        : config.intermediate
 
-  // Use real mission names when searching the space chapter.
+  let pixabayQuery = config.child
+
   if (chapterId === 'space' && spaceMilestones.length > 0) {
     const relevantMissions = spaceMilestones
-      .filter((item) => {
-        return !birthYear || Number(item.year) >= Number(birthYear)
-      })
+      .filter((item) => !birthYear || Number(item.year) >= Number(birthYear))
       .slice(0, 2)
       .map((item) => item.title)
 
     if (relevantMissions.length > 0) {
-      nasaQuery = relevantMissions.join(' ')
+      nasaQuery = `${nasaQuery} ${relevantMissions.join(' ')}`
     }
   }
 
-  // Use actual environmental milestone names where available.
   if (chapterId === 'planet' && environmentalMilestones.length > 0) {
     const relevantEvents = environmentalMilestones
-      .filter((item) => {
-        return !birthYear || Number(item.year) >= Number(birthYear)
-      })
+      .filter((item) => !birthYear || Number(item.year) >= Number(birthYear))
       .slice(0, 2)
       .map((item) => item.title)
 
@@ -112,21 +156,57 @@ export async function getScienceVisuals({
     }
   }
 
-  const [nasaResult, wikimediaResult] = await Promise.allSettled([
-    searchNASAImages(nasaQuery, { limit: 6 }),
-    searchWikimediaImages(wikimediaQuery, { limit: 6 }),
-  ])
+  const providers =
+    selectedClass === '5'
+      ? [
+          ['pixabay', () => searchPixabayImages(pixabayQuery, { limit: 12 })],
+          ['wikimedia', () => searchWikimediaImages(wikimediaQuery, { limit: 8 })],
+          ['nasa', () => searchNASAImages(nasaQuery, { limit: 6 })],
+        ]
+      : [
+          ['nasa', () => searchNASAImages(nasaQuery, { limit: 8 })],
+          ['wikimedia', () => searchWikimediaImages(wikimediaQuery, { limit: 8 })],
+        ]
 
-  const nasaImages =
-    nasaResult.status === 'fulfilled' ? nasaResult.value : []
+  const results = await Promise.allSettled(
+    providers.map(([, search]) => search())
+  )
 
-  const wikimediaImages =
-    wikimediaResult.status === 'fulfilled' ? wikimediaResult.value : []
+  const providerImages = {}
+  const sources = {}
 
-  const images = uniqueImages([
-    ...nasaImages,
-    ...wikimediaImages,
-  ])
+  results.forEach((result, index) => {
+    const provider = providers[index][0]
+
+    sources[provider] = result.status
+
+    providerImages[provider] =
+      result.status === 'fulfilled' ? result.value : []
+  })
+
+  let orderedImages
+
+  if (selectedClass === '5') {
+    const pixabayImages = providerImages.pixabay.filter((image) =>
+      isRelevantPixabayImage(image, chapterId)
+    )
+
+    const wikimediaImages = providerImages.wikimedia
+    const nasaImages = providerImages.nasa
+
+    orderedImages = [
+      ...pixabayImages,
+      ...wikimediaImages,
+      ...nasaImages,
+    ]
+  } else {
+    orderedImages = [
+      ...providerImages.nasa,
+      ...providerImages.wikimedia,
+    ]
+  }
+
+  const images = shuffleImages(uniqueImages(orderedImages))
 
   return {
     chapter: chapterId,
@@ -136,10 +216,7 @@ export async function getScienceVisuals({
     classLevel: selectedClass,
     visualSettings: CLASS_VISUAL_SETTINGS[selectedClass],
     images,
-    sources: {
-      nasa: nasaResult.status,
-      wikimedia: wikimediaResult.status,
-    },
+    sources,
     hasImages: images.length > 0,
   }
 }
