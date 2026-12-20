@@ -267,7 +267,7 @@ useEffect(() => {
           )}
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
           {messages.length === 0 ? (
             <div className="flex min-h-full flex-col justify-center">
               <div className="mx-auto max-w-sm text-center">
@@ -357,7 +357,7 @@ useEffect(() => {
       <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.85fr)]">
 
         {/* Left: Chat workspace */}
-        <div className="cosmos-glass flex min-h-[680px] min-w-0 flex-col overflow-hidden rounded-2xl">
+        <div className="cosmos-glass flex h-[min(680px,calc(100dvh-180px))] min-h-[480px] min-w-0 flex-col overflow-hidden rounded-2xl">
           <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
             <div className="flex items-center gap-3">
               <div className="rounded-xl border border-cyan-200/20 bg-cyan-200/[0.08] p-2.5">
@@ -376,7 +376,7 @@ useEffect(() => {
             </span>
           </div>
 
-          <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
             {messages.length === 0 ? (
               <div className="flex min-h-[430px] flex-col justify-center">
                 <div className="mx-auto max-w-md text-center">
