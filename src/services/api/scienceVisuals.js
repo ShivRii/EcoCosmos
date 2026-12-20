@@ -198,19 +198,7 @@ export async function getScienceVisuals({
     }
   }
 
-  if (chapterId === 'planet' && environmentalMilestones.length > 0) {
-    const relevantEvents = environmentalMilestones
-      .filter(
-        (item) =>
-          !birthYear || Number(item.year) >= Number(birthYear)
-      )
-      .slice(0, 2)
-      .map((item) => item.title)
-
-    if (relevantEvents.length > 0) {
-      wikimediaQuery = `${wikimediaQuery} ${relevantEvents.join(' ')}`
-    }
-  }
+  
 
   const providers =
     selectedClass === '5'
@@ -239,7 +227,43 @@ export async function getScienceVisuals({
     providerImages[provider] =
       result.status === 'fulfilled' ? result.value : []
   })
+// Chapter 4: retry with broader searches if primary searches
+// return no relevant images. Preserve provider priority.
+if (chapterId === 'planet' && selectedClass !== '5') {
+  const fallbackTasks = []
 
+  if (
+    filterAndRankImages(providerImages.nasa || [], chapterId).length === 0
+  ) {
+    fallbackTasks.push([
+      'nasa',
+      () => searchNASAImages('ocean', { limit: 8 }),
+    ])
+  }
+
+  if (
+    filterAndRankImages(providerImages.wikimedia || [], chapterId).length === 0
+  ) {
+    fallbackTasks.push([
+      'wikimedia',
+      () => searchWikimediaImages('ocean ecosystem', { limit: 8 }),
+    ])
+  }
+
+  const fallbackResults = await Promise.allSettled(
+    fallbackTasks.map(([, search]) => search())
+  )
+
+  fallbackResults.forEach((result, index) => {
+    const provider = fallbackTasks[index][0]
+
+    sources[`${provider}Fallback`] = result.status
+
+    if (result.status === 'fulfilled') {
+      providerImages[provider] = result.value
+    }
+  })
+}
   const orderedProviders =
     selectedClass === '5'
       ? ['pixabay', 'wikimedia', 'nasa']
