@@ -84,11 +84,15 @@ export function saveQuizResult({
   return history
 }
 
-export function getTopicPerformance() {
+export function getTopicPerformance(classLevel) {
   const history = getQuizHistory()
   const topicMap = {}
 
-  history.forEach((quiz) => {
+  const classHistory = history.filter(
+    (quiz) => String(quiz.classLevel) === String(classLevel)
+  )
+
+  classHistory.forEach((quiz) => {
     ;(quiz.topicPerformance || []).forEach((item) => {
       if (!topicMap[item.topic]) {
         topicMap[item.topic] = {
@@ -106,9 +110,9 @@ export function getTopicPerformance() {
   return Object.values(topicMap)
     .map((item) => ({
       ...item,
-      accuracy: item.attempted
-        ? Math.round((item.correct / item.attempted) * 100)
-        : 0,
+      accuracy: Math.round(
+        (item.correct / item.attempted) * 100
+      ),
     }))
     .sort((a, b) => a.accuracy - b.accuracy)
 }

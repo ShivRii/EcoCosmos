@@ -4,7 +4,7 @@ import {
 } from '../utils/learningEngine'
 import { getTopicPerformance } from '../utils/quizHistory'
 import { generateLearningPlan } from '../services/api/learningPlan'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AIChat from '../components/ai/AIChat'
 import EarthScene from '../components/dashboard/EarthScene'
 import {
@@ -141,12 +141,7 @@ async function requestLearningPlan(cacheKey, payload) {
 
   return learningPlanRequests.get(cacheKey)
 }
-
-function Dashboard({ onNavigate, studentProfile }) {
-  const classLevel = studentProfile?.classLevel || '9'
-  const learningProfile = getLearningProfile(classLevel)
-
-  const learningInsights = {
+const learningInsights = {
     5: {
       title: 'Why is Earth getting warmer?',
       description:
@@ -167,8 +162,20 @@ function Dashboard({ onNavigate, studentProfile }) {
     },
   }
 
+function Dashboard({ onNavigate, studentProfile }) {
+  const classLevel = studentProfile?.classLevel || '9'
+  const learningProfile = getLearningProfile(classLevel)
+  const topicPerformance = useMemo(
+  () =>
+    getTopicPerformance(classLevel).filter((item) =>
+      LEARNING_TOPICS.includes(item.topic)
+    ),
+  [classLevel]
+)
+
+  
+
   const currentInsight = learningInsights[classLevel] || learningInsights[9]
- 
   const [aqi, setAqi] = useState(null)
   const [aqiLoading, setAqiLoading] = useState(true)
   const [aqiError, setAqiError] = useState('')
@@ -182,7 +189,7 @@ const [learningPlanLoading, setLearningPlanLoading] = useState(true)
 const [learningPlanError, setLearningPlanError] = useState('')
  const displayPlan =
   learningPlan ||
-  createFallbackPlan(classLevel, currentInsight, [])
+  createFallbackPlan(classLevel, currentInsight, topicPerformance)
 
   useEffect(() => {
     async function loadAQI() {
@@ -251,9 +258,7 @@ useEffect(() => {
     setLearningPlanLoading(true)
     setLearningPlanError('')
 
-    const topicPerformance = getTopicPerformance().filter((item) =>
-      LEARNING_TOPICS.includes(item.topic)
-    )
+  
 
     const context = buildLearningContext({
       classLevel,
@@ -286,9 +291,12 @@ useEffect(() => {
         const parsed = JSON.parse(cached)
 
         if (parsed.signature === signature && parsed.plan) {
-          if (active) setLearningPlan(parsed.plan)
-          return
-        }
+  if (active) {
+    setLearningPlan(parsed.plan)
+    setLearningPlanLoading(false)
+  }
+  return
+}
       }
     } catch {
       // Continue with AI generation if cached data is unavailable.
@@ -320,6 +328,7 @@ useEffect(() => {
   }
 }, [
   classLevel,
+  topicPerformance,
   aqi,
   temperature,
   aqiLoading,

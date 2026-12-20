@@ -49,14 +49,23 @@ export function getAdaptiveContent(classLevel, content) {
 }
 
 export function analyseTopicPerformance(topicPerformance = []) {
-  const validTopics = topicPerformance.filter(
-    (item) =>
-      item &&
-      typeof item.topic === 'string' &&
-      Number.isFinite(item.attempted) &&
-      Number.isFinite(item.correct) &&
-      item.attempted > 0
-  )
+  const validTopics = topicPerformance
+    .filter(
+      (item) =>
+        item &&
+        typeof item.topic === 'string' &&
+        Number.isFinite(item.attempted) &&
+        Number.isFinite(item.correct) &&
+        item.attempted > 0 &&
+        item.correct >= 0 &&
+        item.correct <= item.attempted
+    )
+    .map((item) => ({
+      ...item,
+      accuracy: Math.round(
+        (item.correct / item.attempted) * 100
+      ),
+    }))
 
   return {
     weakTopics: validTopics.filter(
@@ -64,7 +73,8 @@ export function analyseTopicPerformance(topicPerformance = []) {
     ),
 
     developingTopics: validTopics.filter(
-      (item) => item.attempted >= 2 &&
+      (item) =>
+        item.attempted >= 2 &&
         item.accuracy >= 60 &&
         item.accuracy < 80
     ),
