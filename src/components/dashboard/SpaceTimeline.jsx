@@ -1,7 +1,6 @@
 
 import { SPACE_MILESTONES } from '../../data/spaceMilestones'
 
-
 function SpaceTimeline({ birthYear }) {
   const year = Number(birthYear)
 
@@ -11,7 +10,7 @@ function SpaceTimeline({ birthYear }) {
       : SPACE_MILESTONES
 
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5 md:p-7">
+    <section className="cosmos-glass cosmos-glass-hover overflow-hidden rounded-2xl p-5 md:p-7">
       <div>
         <p className="text-[10px] font-semibold tracking-[0.18em] text-[#A9D9E8]">
           HUMANITY'S JOURNEY BEYOND EARTH
@@ -21,7 +20,7 @@ function SpaceTimeline({ birthYear }) {
           Space Exploration Timeline
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-[#858D97]">
+        <p className="mt-2 text-sm leading-6 text-[#A0AAB7]">
           Discover important missions and scientific achievements
           from your lifetime.
         </p>
@@ -29,7 +28,7 @@ function SpaceTimeline({ birthYear }) {
 
       <div className="mt-7">
         {milestones.length > 0 ? (
-          <div className="relative space-y-7 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-px before:bg-white/[0.10]">
+          <div className="relative space-y-7 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-px before:bg-[#A9D9E8]/20">
             {milestones.map((item) => {
               const Icon = item.icon
 
@@ -38,17 +37,17 @@ function SpaceTimeline({ birthYear }) {
                   key={`${item.year}-${item.title}`}
                   className="relative flex gap-4"
                 >
-                  <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#A9D9E8]/20 bg-[#17212A] text-[#A9D9E8]">
+                  <div className="cosmos-glass relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#A9D9E8]">
                     <Icon size={16} />
                   </div>
 
-                  <div className="min-w-0 flex-1 rounded-xl border border-white/[0.07] bg-[#191D23] p-4">
+                  <div className="cosmos-glass cosmos-glass-hover min-w-0 flex-1 rounded-xl p-4 md:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#A9D9E8]">
                         {item.date}
                       </span>
 
-                      <span className="rounded-full border border-white/[0.08] px-2.5 py-1 text-[10px] text-[#858D97]">
+                      <span className="rounded-full border border-white/[0.10] bg-white/[0.03] px-2.5 py-1 text-[10px] text-[#A0AAB7]">
                         {item.category}
                       </span>
                     </div>
@@ -57,7 +56,7 @@ function SpaceTimeline({ birthYear }) {
                       {item.title}
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-[#858D97]">
+                    <p className="mt-2 text-sm leading-6 text-[#A0AAB7]">
                       {item.description}
                     </p>
 
@@ -75,15 +74,15 @@ function SpaceTimeline({ birthYear }) {
             })}
           </div>
         ) : (
-          <p className="rounded-xl border border-white/[0.07] bg-[#191D23] p-5 text-sm leading-6 text-[#858D97]">
+          <div className="cosmos-glass rounded-xl p-5 text-sm leading-6 text-[#A0AAB7]">
             No milestones from this curated timeline are available
             after your birth year yet. You can explore all selected
             milestones by removing your birth year from your profile.
-          </p>
+          </div>
         )}
       </div>
 
-      <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs leading-5 text-[#737B85]">
+      <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs leading-5 text-[#929EAE]">
         Selected historical highlights, not a complete list of
         space exploration events. Dates and mission descriptions
         are based on the linked NASA sources.

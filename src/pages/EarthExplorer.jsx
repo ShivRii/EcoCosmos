@@ -1,5 +1,13 @@
 
 import { useEffect, useRef } from 'react'
+import {
+  Activity,
+  ArrowDown,
+  Globe2,
+  Leaf,
+  Thermometer,
+  Wind,
+} from 'lucide-react'
 import { getLearningProfile } from '../utils/learningEngine'
 import AQIOverview from '../components/dashboard/AQIOverview'
 import TemperatureOverview from '../components/dashboard/TemperatureOverview'
@@ -25,11 +33,7 @@ const earthLearning = {
   },
 }
 
-function EarthExplorer({
-  initialSection = 'aqi',
-  studentProfile,
-  onExplain,
-}) {
+function EarthExplorer({ initialSection = 'aqi', studentProfile, onExplain }) {
   const aqiRef = useRef(null)
   const temperatureRef = useRef(null)
 
@@ -38,8 +42,17 @@ function EarthExplorer({
   const learning = earthLearning[classLevel] || earthLearning[9]
 
   useEffect(() => {
+  if (initialSection === 'temperature') {
+    temperatureRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+}, [initialSection])
+
+  function scrollToSection(section) {
     const target =
-      initialSection === 'temperature'
+      section === 'temperature'
         ? temperatureRef.current
         : aqiRef.current
 
@@ -47,57 +60,129 @@ function EarthExplorer({
       behavior: 'smooth',
       block: 'start',
     })
-  }, [initialSection])
+  }
 
   return (
-    <div className="space-y-8">
-      <section>
-        <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
-          EARTH SCIENCE
-        </p>
+    <main className="space-y-8">
+      {/* Earth Explorer Hero */}
+      <section className="relative isolate overflow-hidden rounded-3xl border border-white/[0.10] bg-[#101923] p-6 shadow-[0_20px_65px_rgba(0,0,0,0.22)] md:p-9">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(83,153,177,0.22),transparent_42%),radial-gradient(ellipse_at_10%_100%,rgba(50,103,91,0.15),transparent_40%),linear-gradient(120deg,#101923,#0b1119_65%,#111c24)]" />
 
-        <h1 className="mt-2 text-2xl font-semibold">
-          Earth Explorer
-        </h1>
+        <div className="pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-80 rounded-full border border-[#b9e5ed]/10 bg-[radial-gradient(circle_at_35%_35%,rgba(177,224,233,0.16),rgba(62,120,145,0.08)_45%,transparent_70%)] shadow-[0_0_100px_rgba(107,184,205,0.08)]" />
 
-        <p className="mt-2 text-sm text-[#858D97]">
-          Explore atmospheric conditions and global climate records.
-        </p>
-      </section>
+        <div className="relative max-w-3xl">
+          <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.24em] text-[#A9D9E8]">
+            <Globe2 size={15} />
+            EARTH SCIENCE DIVISION
+          </div>
 
-      {/* Class-Adaptive Scientific Guidance */}
-      <section className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
-            YOUR LEARNING TRACK · CLASS {classLevel}
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#F2F6F8] md:text-4xl">
+            Earth Explorer
+          </h1>
+
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#A3B0BA] md:text-base">
+            Explore our planet through atmospheric observations,
+            air-quality estimates and historical climate records.
           </p>
 
-          <span className="rounded-full border border-white/[0.08] px-3 py-1 text-[10px] text-[#A9D9E8]">
-            {learningProfile.level}
+          <div className="mt-7 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => scrollToSection('aqi')}
+              className="flex items-center gap-2 rounded-xl border border-[#B8E5ED]/25 bg-[#A9D9E8]/10 px-4 py-3 text-xs font-medium text-[#D2F0F5] transition hover:border-[#B8E5ED]/45 hover:bg-[#A9D9E8]/15"
+            >
+              <Wind size={15} />
+              Explore air quality
+              <ArrowDown size={13} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection('temperature')}
+              className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-xs font-medium text-[#D0D9DF] transition hover:bg-white/[0.08]"
+            >
+              <Thermometer size={15} />
+              Climate records
+              <ArrowDown size={13} />
+            </button>
+          </div>
+        </div>
+
+        <div className="relative mt-9 grid grid-cols-2 gap-3 border-t border-white/[0.09] pt-5 sm:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2 text-[#A9D9E8]">
+              <Activity size={14} />
+              <span className="text-[9px] tracking-[0.15em]">ATMOSPHERE</span>
+            </div>
+            <p className="mt-2 text-xs text-[#AAB6BF]">
+              Air quality observations
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-[#A9D9E8]">
+              <Thermometer size={14} />
+              <span className="text-[9px] tracking-[0.15em]">CLIMATE</span>
+            </div>
+            <p className="mt-2 text-xs text-[#AAB6BF]">
+              Historical temperature trends
+            </p>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1">
+            <div className="flex items-center gap-2 text-[#A9D9E8]">
+              <Leaf size={14} />
+              <span className="text-[9px] tracking-[0.15em]">OUR PLANET</span>
+            </div>
+            <p className="mt-2 text-xs text-[#AAB6BF]">
+              Science-backed exploration
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Class-Adaptive Learning Track */}
+      <section className="cosmos-glass cosmos-glass-hover overflow-hidden rounded-2xl p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] text-[#A9D9E8]">
+            <Activity size={14} />
+            YOUR LEARNING TRACK
+          </div>
+
+          <span className="rounded-full border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-3 py-1.5 text-[10px] font-medium text-[#BDE5EF]">
+            CLASS {classLevel} · {learningProfile.level}
           </span>
         </div>
 
-        <h2 className="mt-4 text-lg font-semibold">
+        <h2 className="mt-5 text-lg font-semibold text-[#F0F4F6] md:text-xl">
           {learning.title}
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-[#858D97]">
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#9AA7B2]">
           {learning.description}
         </p>
 
-        <p className="mt-4 text-xs text-[#A9D9E8]">
-          Learning focus: {learning.focus}
-        </p>
+        <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#A9D9E8]/10 bg-[#A9D9E8]/[0.045] p-4">
+          <Leaf size={16} className="mt-0.5 shrink-0 text-[#A9D9E8]" />
+          <p className="text-xs leading-5 text-[#BDD1D9]">
+            <span className="font-semibold text-[#D8EDF2]">
+              Learning focus:
+            </span>{' '}
+            {learning.focus}
+          </p>
+        </div>
       </section>
 
+      {/* Air Quality */}
       <div ref={aqiRef} className="scroll-mt-8">
         <AQIOverview />
       </div>
 
+      {/* Global Temperature */}
       <div ref={temperatureRef} className="scroll-mt-8">
         <TemperatureOverview onExplain={onExplain} />
       </div>
-    </div>
+    </main>
   )
 }
 

@@ -10,6 +10,8 @@ import {
   Star,
   Target,
   Trophy,
+  Mountain,
+  Award,
 } from 'lucide-react'
 
 import {
@@ -102,11 +104,14 @@ const achievements = [
   },
 ]
 
+
 function AchievementCard({ achievement, stats }) {
   const progress = achievement.getProgress(stats)
-  const unlocked = achievement.id === 'accuracy-ace'
-    ? stats.totalQuestions >= 20 && stats.accuracy >= 90
-    : progress >= achievement.target
+
+  const unlocked =
+    achievement.id === 'accuracy-ace'
+      ? stats.totalQuestions >= 20 && stats.accuracy >= 90
+      : progress >= achievement.target
 
   const percentage = Math.min(
     100,
@@ -117,56 +122,57 @@ function AchievementCard({ achievement, stats }) {
 
   return (
     <article
-      className={`relative rounded-2xl border p-5 transition-all duration-300 ${
+      className={`relative overflow-hidden rounded-2xl border p-4 transition-all duration-300 ${
         unlocked
-          ? 'border-sky-400/25 bg-sky-400/[0.06]'
-          : 'border-white/[0.08] bg-white/[0.025]'
+          ? 'border-[#A9D9E8]/45 bg-[#263F4B]/90 shadow-[0_8px_28px_rgba(125,211,230,0.13)]'
+          : 'border-white/[0.12] bg-[#17212D]/90 hover:border-white/25 hover:bg-[#202D3B]'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div
-          className={`flex h-12 w-12 items-center justify-center rounded-xl ${
+          className={`flex h-11 w-11 items-center justify-center rounded-xl border ${
             unlocked
-              ? 'bg-sky-400/15 text-sky-300'
-              : 'bg-white/[0.06] text-gray-500'
+              ? 'border-[#B9E5F1]/45 bg-[#A9D9E8]/25 text-[#D7F5FF]'
+              : 'border-white/[0.10] bg-[#263442] text-[#A0ADBA]'
           }`}
         >
-          <Icon size={23} />
+          <Icon size={21} strokeWidth={1.8} />
         </div>
 
         {unlocked ? (
-          <span className="rounded-full border border-sky-400/20 bg-sky-400/10 px-3 py-1 text-xs font-medium text-sky-300">
-            Unlocked
+          <span className="rounded-full border border-[#B9E5F1]/40 bg-[#A9D9E8]/20 px-2.5 py-1 text-[9px] font-bold tracking-wide text-[#D7F5FF]">
+            UNLOCKED
           </span>
         ) : (
-          <LockKeyhole size={17} className="text-gray-500" />
+          <LockKeyhole size={16} className="text-[#A0ADBA]" />
         )}
       </div>
 
-      <h3 className="mt-5 text-base font-semibold text-white">
+      <h3 className="mt-4 text-sm font-semibold text-white">
         {achievement.title}
       </h3>
 
-      <p className="mt-1 min-h-10 text-sm leading-relaxed text-gray-400">
+      <p className="mt-1 min-h-[38px] text-xs leading-5 text-[#C0CBD6]">
         {achievement.description}
       </p>
 
-      <div className="mt-5">
-        <div className="mb-2 flex items-center justify-between text-xs">
-          <span className="text-gray-500">
+      <div className="mt-4">
+        <div className="mb-2 flex items-center justify-between gap-2 text-[10px]">
+          <span className={unlocked ? 'text-[#D1EAF2]' : 'text-[#A0ADBA]'}>
             {unlocked ? 'Requirement completed' : achievement.requirement}
           </span>
-          <span className="font-medium tabular-nums text-gray-300">
+
+          <span className="shrink-0 font-semibold tabular-nums text-white">
             {achievement.id === 'accuracy-ace'
               ? `${Math.min(progress, 90)}% / 90%`
               : `${Math.min(progress, achievement.target)} / ${achievement.target}`}
           </span>
         </div>
 
-        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+        <div className="h-1.5 overflow-hidden rounded-full bg-black/35">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
-              unlocked ? 'bg-sky-400' : 'bg-gray-500'
+              unlocked ? 'bg-[#B9E5F1]' : 'bg-[#8296A8]'
             }`}
             style={{ width: `${percentage}%` }}
           />
@@ -176,9 +182,11 @@ function AchievementCard({ achievement, stats }) {
   )
 }
 
+
 function Achievements() {
   const stats = getQuizStats()
   const history = getQuizHistory()
+
   const unlockedCount = achievements.filter((achievement) => {
     const progress = achievement.getProgress(stats)
 
@@ -189,61 +197,132 @@ function Achievements() {
 
   const recentHistory = [...history].reverse().slice(0, 5)
 
+  const summaryStats = [
+    {
+      label: 'Quizzes completed',
+      value: stats.totalQuizzes,
+      icon: Trophy,
+    },
+    {
+      label: 'Questions answered',
+      value: stats.totalQuestions,
+      icon: BookOpen,
+    },
+    {
+      label: 'Overall accuracy',
+      value: `${stats.accuracy}%`,
+      icon: Target,
+    },
+    {
+      label: 'Current streak',
+      value: `${stats.currentStreak} days`,
+      icon: Flame,
+    },
+  ]
+
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
-      <header>
-        <p className="text-sm font-medium text-sky-300">
-          YOUR LEARNING JOURNEY
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">
-          Achievements
-        </h1>
-        <p className="mt-2 text-sm text-gray-400">
-          Every quiz brings you one step closer to your next milestone.
-        </p>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+
+      {/* Page introduction */}
+      <header className="cosmos-glass relative overflow-hidden rounded-2xl p-5 sm:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-cyan-300/[0.10] blur-[70px]" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-36 w-48 rounded-full bg-violet-300/[0.07] blur-[65px]" />
+
+        <div className="relative flex flex-wrap items-center justify-between gap-5">
+          <div>
+            <div className="flex items-center gap-2 text-[#B9E5F1]">
+              <Sparkles size={14} />
+              <p className="text-[10px] font-semibold tracking-[0.22em]">
+                YOUR LEARNING JOURNEY
+              </p>
+            </div>
+
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Achievements
+            </h1>
+
+            <p className="mt-2 max-w-xl text-xs leading-6 text-[#B1BECA] sm:text-sm">
+              Every discovery, every quiz and every challenge brings you closer
+              to becoming a better science explorer.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-2xl border border-white/[0.12] bg-black/20 px-4 py-3 backdrop-blur-md">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#B9DCEB]/20 bg-[#A9D9E8]/[0.10]">
+              <Award size={21} className="text-[#B9E5F1]" />
+            </div>
+
+            <div>
+              <p className="text-[9px] tracking-[0.15em] text-[#9EADBC]">
+                BADGES EARNED
+              </p>
+              <p className="mt-0.5 text-xl font-semibold tabular-nums text-white">
+                {unlockedCount}
+                <span className="ml-1 text-sm font-normal text-[#8293A5]">
+                  / {achievements.length}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
       </header>
 
+      {/* Achievement overview */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          { label: 'Quizzes completed', value: stats.totalQuizzes, icon: Trophy },
-          { label: 'Questions answered', value: stats.totalQuestions, icon: BookOpen },
-          { label: 'Overall accuracy', value: `${stats.accuracy}%`, icon: Target },
-          { label: 'Current streak', value: `${stats.currentStreak} days`, icon: Flame },
-        ].map((item) => {
+        {summaryStats.map((item) => {
           const Icon = item.icon
 
           return (
-            <div
+            <article
               key={item.label}
-              className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4"
+              className="cosmos-glass cosmos-glass-hover rounded-2xl p-4"
             >
-              <Icon size={19} className="text-sky-300" />
-              <p className="mt-4 text-2xl font-semibold tabular-nums text-white">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#B9DCEB]/15 bg-[#A9D9E8]/[0.07]">
+                  <Icon size={17} className="text-[#B9E5F1]" />
+                </div>
+                <Sparkles size={13} className="text-white/20" />
+              </div>
+
+              <p className="mt-3 text-xl font-semibold tabular-nums text-white sm:text-2xl">
                 {item.value}
               </p>
-              <p className="mt-1 text-xs text-gray-400">{item.label}</p>
-            </div>
+
+              <p className="mt-1 text-[10px] leading-4 text-[#9EADBC] sm:text-xs">
+                {item.label}
+              </p>
+            </article>
           )
         })}
       </section>
 
+      {/* Badge collection */}
       <section>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold text-white">
-              Your badges
-            </h2>
-            <p className="mt-1 text-sm text-gray-400">
-              Earn badges by learning consistently and improving your scores.
+            <div className="flex items-center gap-2">
+              <Medal size={17} className="text-[#B9E5F1]" />
+              <h2 className="text-lg font-semibold text-white">
+                Badge Collection
+              </h2>
+            </div>
+
+            <p className="mt-1 text-xs text-[#9EADBC]">
+              Your milestones and scientific learning achievements.
             </p>
           </div>
 
-          <p className="text-sm font-medium text-sky-300">
-            {unlockedCount} / {achievements.length} unlocked
-          </p>
+          <div className="rounded-xl border border-[#B9DCEB]/15 bg-[#A9D9E8]/[0.06] px-3 py-2">
+            <span className="text-xs font-semibold tabular-nums text-[#B9E5F1]">
+              {unlockedCount} / {achievements.length}
+            </span>
+            <span className="ml-2 text-[10px] text-[#9EADBC]">
+              unlocked
+            </span>
+          </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {achievements.map((achievement) => (
             <AchievementCard
               key={achievement.id}
@@ -254,36 +333,70 @@ function Achievements() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5">
-        <h2 className="text-lg font-semibold text-white">
-          Recent quiz activity
-        </h2>
+      {/* Recent activity */}
+      <section className="cosmos-glass overflow-hidden rounded-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#B9DCEB]/15 bg-[#A9D9E8]/[0.07]">
+              <Mountain size={17} className="text-[#B9E5F1]" />
+            </div>
+
+            <div>
+              <h2 className="text-sm font-semibold text-white">
+                Recent Quiz Activity
+              </h2>
+              <p className="mt-0.5 text-[10px] text-[#929EAE]">
+                Your latest learning milestones
+              </p>
+            </div>
+          </div>
+
+          <span className="text-[9px] tracking-[0.12em] text-[#9EADBC]">
+            LAST 5 QUIZZES
+          </span>
+        </div>
 
         {recentHistory.length === 0 ? (
-          <p className="mt-4 text-sm text-gray-400">
-            Complete your first Daily Quiz to see your activity here.
-          </p>
+          <div className="px-5 py-9 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035]">
+              <BookOpen size={19} className="text-[#A9D9E8]" />
+            </div>
+
+            <p className="mt-3 text-sm font-medium text-white">
+              Your journey starts here
+            </p>
+
+            <p className="mt-1 text-xs text-[#929EAE]">
+              Complete your first Daily Quiz to see your activity here.
+            </p>
+          </div>
         ) : (
-          <div className="mt-4 divide-y divide-white/[0.07]">
-            {recentHistory.map((item) => (
+          <div className="divide-y divide-white/[0.07] px-5">
+            {recentHistory.map((item, index) => (
               <div
-                key={`${item.date}-${item.classLevel}`}
-                className="flex flex-wrap items-center justify-between gap-3 py-3"
+                key={`${item.date}-${item.classLevel}-${index}`}
+                className="flex flex-wrap items-center justify-between gap-3 py-4"
               >
-                <div>
-                  <p className="text-sm font-medium text-white">
-                    Daily Quiz
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    {item.date} · Class {item.classLevel}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035]">
+                    <BookOpen size={16} className="text-[#A9D9E8]" />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-white">
+                      Daily Quiz
+                    </p>
+                    <p className="mt-1 text-[10px] text-[#929EAE]">
+                      {item.date} · Class {item.classLevel}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="text-right">
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold tabular-nums text-white">
                     {item.score}/{item.totalQuestions}
                   </p>
-                  <p className="text-xs text-gray-400">
+                  <p className="mt-0.5 text-[10px] text-[#A9D9E8]">
                     {item.percentage}% accuracy
                   </p>
                 </div>

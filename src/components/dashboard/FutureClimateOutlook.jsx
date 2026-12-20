@@ -85,11 +85,13 @@ Clearly identify the 1850–1900 reference baseline.
     onExplain(context.trim())
   }
 
-  return (
-    <section className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5 md:p-7">
+  const glassCard =
+    'cosmos-glass cosmos-glass-hover rounded-2xl'
 
+  return (
+    <section className={`${glassCard} overflow-hidden p-5 md:p-7`}>
       <div className="flex items-start gap-3">
-        <div className="rounded-xl bg-[#A9D9E8]/[0.08] p-3 text-[#A9D9E8]">
+        <div className="cosmos-glass rounded-xl p-3 text-[#A9D9E8]">
           <TrendingUp size={21} />
         </div>
 
@@ -102,7 +104,7 @@ Clearly identify the 1850–1900 reference baseline.
             Earth's Future Climate Outlook
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-[#858D97]">
+          <p className="mt-2 text-sm leading-6 text-[#A0AAB7]">
             Explore how different future greenhouse gas emissions
             pathways could influence global warming.
           </p>
@@ -119,7 +121,7 @@ Clearly identify the 1850–1900 reference baseline.
             className={`rounded-xl border px-4 py-2.5 text-sm transition ${
               period === key
                 ? 'border-[#A9D9E8]/40 bg-[#A9D9E8]/[0.10] text-[#B9E4F0]'
-                : 'border-white/[0.08] text-[#858D97] hover:bg-white/[0.04]'
+                : 'border-white/[0.10] bg-white/[0.02] text-[#A0AAB7] hover:bg-white/[0.06]'
             }`}
           >
             {item.label}
@@ -132,13 +134,13 @@ Clearly identify the 1850–1900 reference baseline.
           {periodDetails[period].title}
         </h3>
 
-        <p className="mt-1 text-xs text-[#858D97]">
+        <p className="mt-1 text-xs text-[#A0AAB7]">
           {periodDetails[period].description}
         </p>
       </div>
 
       {/* Scenario chart */}
-      <div className="mt-5 rounded-2xl border border-white/[0.07] bg-[#191D23] p-3 md:p-5">
+      <div className={`${glassCard} mt-5 p-3 md:p-5`}>
         <div className="h-72 w-full md:h-80">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
@@ -154,7 +156,7 @@ Clearly identify the 1850–1900 reference baseline.
               <XAxis
                 dataKey="scenario"
                 stroke="#737B85"
-                tick={{ fontSize: 10, fill: '#A0A8B2' }}
+                tick={{ fontSize: 10, fill: '#A0AAB7' }}
                 tickLine={false}
                 axisLine={false}
               />
@@ -162,7 +164,7 @@ Clearly identify the 1850–1900 reference baseline.
               <YAxis
                 domain={[0, 6]}
                 stroke="#737B85"
-                tick={{ fontSize: 10, fill: '#858D97' }}
+                tick={{ fontSize: 10, fill: '#A0AAB7' }}
                 tickFormatter={(value) => `${value}°`}
                 tickLine={false}
                 axisLine={false}
@@ -170,8 +172,8 @@ Clearly identify the 1850–1900 reference baseline.
 
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#101216',
-                  border: '1px solid rgba(255,255,255,0.12)',
+                  backgroundColor: '#101820',
+                  border: '1px solid rgba(207,225,245,0.16)',
                   borderRadius: '12px',
                   color: '#F4F5F6',
                   fontSize: '12px',
@@ -192,7 +194,7 @@ Clearly identify the 1850–1900 reference baseline.
           </ResponsiveContainer>
         </div>
 
-        <p className="mt-2 text-center text-[11px] text-[#737B85]">
+        <p className="mt-2 text-center text-[11px] text-[#929EAE]">
           Central estimate · °C above the 1850–1900 baseline
         </p>
       </div>
@@ -206,7 +208,7 @@ Clearly identify the 1850–1900 reference baseline.
         {chartData.map((item) => (
           <div
             key={item.scenario}
-            className="rounded-xl border border-white/[0.07] bg-[#191D23] p-4"
+            className="cosmos-glass cosmos-glass-hover rounded-xl p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -225,7 +227,7 @@ Clearly identify the 1850–1900 reference baseline.
               </span>
             </div>
 
-            <p className="mt-2 text-xs text-[#858D97]">
+            <p className="mt-2 text-xs text-[#A0AAB7]">
               Very likely range: {item.low.toFixed(1)}°C – {item.high.toFixed(1)}°C
             </p>
           </div>
@@ -233,12 +235,12 @@ Clearly identify the 1850–1900 reference baseline.
       </div>
 
       {/* Scientific explanation */}
-      <div className="mt-6 rounded-xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.04] p-4">
+      <div className={`${glassCard} mt-6 p-4`}>
         <p className="text-sm font-medium text-[#B9E4F0]">
           Understanding the scenarios
         </p>
 
-        <p className="mt-2 text-xs leading-6 text-[#858D97]">
+        <p className="mt-2 text-xs leading-6 text-[#A0AAB7]">
           SSP scenarios describe alternative socioeconomic and
           greenhouse gas emissions pathways. They are conditional
           futures, not predictions of exactly what will happen.
@@ -263,7 +265,7 @@ Clearly identify the 1850–1900 reference baseline.
           SCIENTIFIC SOURCE
         </p>
 
-        <p className="mt-2 text-xs leading-5 text-[#858D97]">
+        <p className="mt-2 text-xs leading-5 text-[#A0AAB7]">
           {PROJECTION_SOURCE.name} · {PROJECTION_SOURCE.table}.
           Temperature changes relative to {PROJECTION_SOURCE.baseline}.
           These are assessed projections, not observed temperatures.

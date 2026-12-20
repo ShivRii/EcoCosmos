@@ -1,3 +1,4 @@
+
 import SpaceTimeline from '../components/dashboard/SpaceTimeline'
 import EnvironmentalTimeline from '../components/dashboard/EnvironmentalTimeline'
 import AIScienceStory from '../components/dashboard/AIScienceStory'
@@ -7,7 +8,9 @@ import { SPACE_MILESTONES } from '../data/spaceMilestones'
 import {
   ENVIRONMENTAL_MILESTONES,
 } from '../data/environmentalMilestones'
+
 import { useEffect, useMemo, useState } from 'react'
+
 import {
   LineChart,
   Line,
@@ -17,6 +20,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
+
 import {
   CalendarDays,
   Thermometer,
@@ -40,6 +44,7 @@ function MyLifetime({ studentProfile, onExplain, onNavigate }) {
   const [error, setError] = useState('')
 
   const birthYear = Number(studentProfile?.birthYear)
+
   const hasBirthYear =
     Number.isInteger(birthYear) &&
     birthYear >= 1880 &&
@@ -149,46 +154,51 @@ Do not invent missing observations or claim this is live data.
     onExplain(context.trim())
   }
 
+  const glassCard =
+    'cosmos-glass cosmos-glass-hover rounded-2xl'
+
   return (
     <section className="mx-auto max-w-6xl space-y-7">
 
       {/* Page heading */}
-      <div>
-        <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A9D9E8]">
-          YOUR PERSONAL SCIENCE JOURNEY
-        </p>
+<div className="cosmos-glass cosmos-glass-hover rounded-2xl p-6 md:p-8">
+  <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A9D9E8]">
+    YOUR PERSONAL SCIENCE JOURNEY
+  </p>
 
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white md:text-4xl">
-          My Lifetime
-        </h1>
+  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white md:text-4xl">
+    My Lifetime
+  </h1>
 
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#858D97]">
-          Explore Earth's changing climate and humanity's discoveries
-          through the years of your lifetime.
-        </p>
-      </div>
+  <p className="mt-3 max-w-2xl text-sm leading-6 text-[#A0AAB7]">
+    Explore Earth's changing climate and humanity's discoveries
+    through the years of your lifetime.
+  </p>
+</div>
 
       {/* Personal statistics */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5">
+        <div className={`${glassCard} p-5`}>
           <CalendarDays className="text-[#A9D9E8]" size={21} />
 
-          <p className="mt-5 text-xs text-[#858D97]">Your birth year</p>
+          <p className="mt-5 text-xs text-[#A0AAB7]">
+            Your birth year
+          </p>
 
           <p className="mt-2 text-3xl font-semibold text-white">
             {hasBirthYear ? birthYear : '—'}
           </p>
 
-          <p className="mt-2 text-xs text-[#626A74]">
+          <p className="mt-2 text-xs text-[#929EAE]">
             {hasBirthYear ? 'Your journey began' : 'Optional profile detail'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5">
+        <div className={`${glassCard} p-5`}>
           <Clock3 className="text-[#A9D9E8]" size={21} />
 
-          <p className="mt-5 text-xs text-[#858D97]">
+          <p className="mt-5 text-xs text-[#A0AAB7]">
             Years represented
           </p>
 
@@ -196,15 +206,15 @@ Do not invent missing observations or claim this is live data.
             {yearsCovered ?? '—'}
           </p>
 
-          <p className="mt-2 text-xs text-[#626A74]">
+          <p className="mt-2 text-xs text-[#929EAE]">
             Available annual records, including birth year
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5">
+        <div className={`${glassCard} p-5`}>
           <Earth className="text-[#A9D9E8]" size={21} />
 
-          <p className="mt-5 text-xs text-[#858D97]">
+          <p className="mt-5 text-xs text-[#A0AAB7]">
             Latest data year
           </p>
 
@@ -212,7 +222,7 @@ Do not invent missing observations or claim this is live data.
             {latestRecord?.year ?? '—'}
           </p>
 
-          <p className="mt-2 text-xs text-[#626A74]">
+          <p className="mt-2 text-xs text-[#929EAE]">
             Latest completed annual observation
           </p>
         </div>
@@ -220,12 +230,13 @@ Do not invent missing observations or claim this is live data.
 
       {/* Optional birth year prompt */}
       {!hasBirthYear && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className={`${glassCard} flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between`}>
           <div>
             <h2 className="font-medium text-white">
               Add your birth year
             </h2>
-            <p className="mt-2 text-sm text-[#858D97]">
+
+            <p className="mt-2 text-sm text-[#A0AAB7]">
               Add it to explore climate observations from your lifetime.
             </p>
           </div>
@@ -241,10 +252,10 @@ Do not invent missing observations or claim this is live data.
       )}
 
       {/* NASA climate data */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5 md:p-7">
+      <div className={`${glassCard} overflow-hidden p-5 md:p-7`}>
 
         <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-[#A9D9E8]/[0.08] p-3 text-[#A9D9E8]">
+          <div className="cosmos-glass rounded-xl p-3 text-[#A9D9E8]">
             <Thermometer size={21} />
           </div>
 
@@ -257,7 +268,7 @@ Do not invent missing observations or claim this is live data.
               Earth's Climate During Your Lifetime
             </h2>
 
-            <p className="mt-2 text-sm text-[#858D97]">
+            <p className="mt-2 text-sm text-[#A0AAB7]">
               Annual global surface temperature anomalies relative
               to the 1951–1980 average.
             </p>
@@ -265,7 +276,7 @@ Do not invent missing observations or claim this is live data.
         </div>
 
         {loading && (
-          <p className="mt-8 text-sm text-[#858D97]">
+          <p className="mt-8 text-sm text-[#A0AAB7]">
             Loading historical NASA observations...
           </p>
         )}
@@ -281,8 +292,8 @@ Do not invent missing observations or claim this is live data.
             {/* Then vs now */}
             <div className="mt-7 grid gap-4 md:grid-cols-2">
 
-              <div className="rounded-2xl border border-white/[0.07] bg-[#191D23] p-5">
-                <p className="text-xs text-[#858D97]">
+              <div className={`${glassCard} p-5`}>
+                <p className="text-xs text-[#A0AAB7]">
                   Birth-year anomaly
                 </p>
 
@@ -292,15 +303,15 @@ Do not invent missing observations or claim this is live data.
                     : 'Unavailable'}
                 </p>
 
-                <p className="mt-2 text-xs text-[#737B85]">
+                <p className="mt-2 text-xs text-[#929EAE]">
                   {hasBirthYear
                     ? `Year ${birthYear}`
                     : 'Add your birth year to compare'}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/[0.07] bg-[#191D23] p-5">
-                <p className="text-xs text-[#858D97]">
+              <div className={`${glassCard} p-5`}>
+                <p className="text-xs text-[#A0AAB7]">
                   Latest completed annual anomaly
                 </p>
 
@@ -308,16 +319,17 @@ Do not invent missing observations or claim this is live data.
                   {formatAnomaly(latestRecord.anomaly)}
                 </p>
 
-                <p className="mt-2 text-xs text-[#737B85]">
+                <p className="mt-2 text-xs text-[#929EAE]">
                   Year {latestRecord.year}
                 </p>
               </div>
             </div>
 
             {/* Difference */}
-            <div className="mt-4 rounded-2xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.04] p-5">
+            <div className={`${glassCard} mt-4 p-5`}>
               <div className="flex items-center gap-2 text-[#A9D9E8]">
                 <TrendingUp size={18} />
+
                 <p className="text-xs font-medium">
                   DIFFERENCE BETWEEN ANNUAL ANOMALIES
                 </p>
@@ -329,7 +341,7 @@ Do not invent missing observations or claim this is live data.
                   : formatAnomaly(anomalyDifference)}
               </p>
 
-              <p className="mt-2 text-xs leading-5 text-[#858D97]">
+              <p className="mt-2 text-xs leading-5 text-[#A0AAB7]">
                 Latest annual anomaly minus birth-year annual anomaly.
                 This compares two global observations; it is not a
                 measurement of local temperature change.
@@ -337,14 +349,14 @@ Do not invent missing observations or claim this is live data.
             </div>
 
             {/* Lifetime chart */}
-            <div className="mt-7 rounded-2xl border border-white/[0.07] bg-[#191D23] p-4 md:p-6">
+            <div className={`${glassCard} mt-7 p-4 md:p-6`}>
 
               <div className="mb-5">
                 <h3 className="font-semibold text-white">
                   Your Climate Timeline
                 </h3>
 
-                <p className="mt-1 text-xs text-[#858D97]">
+                <p className="mt-1 text-xs text-[#A0AAB7]">
                   Annual global temperature anomaly · °C
                 </p>
               </div>
@@ -370,7 +382,7 @@ Do not invent missing observations or claim this is live data.
                       <XAxis
                         dataKey="year"
                         stroke="#737B85"
-                        tick={{ fontSize: 10, fill: '#858D97' }}
+                        tick={{ fontSize: 10, fill: '#A0AAB7' }}
                         minTickGap={35}
                         tickLine={false}
                         axisLine={false}
@@ -378,7 +390,7 @@ Do not invent missing observations or claim this is live data.
 
                       <YAxis
                         stroke="#737B85"
-                        tick={{ fontSize: 10, fill: '#858D97' }}
+                        tick={{ fontSize: 10, fill: '#A0AAB7' }}
                         tickFormatter={(value) => `${value}°`}
                         tickLine={false}
                         axisLine={false}
@@ -386,11 +398,12 @@ Do not invent missing observations or claim this is live data.
 
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#101216',
-                          border: '1px solid rgba(255,255,255,0.12)',
+                          backgroundColor: '#101820',
+                          border: '1px solid rgba(207,225,245,0.16)',
                           borderRadius: '12px',
                           color: '#F4F5F6',
                           fontSize: '12px',
+                          backdropFilter: 'blur(18px)',
                         }}
                         formatter={(value) => [
                           `${Number(value).toFixed(2)}°C`,
@@ -411,7 +424,7 @@ Do not invent missing observations or claim this is live data.
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <p className="py-12 text-center text-sm text-[#858D97]">
+                <p className="py-12 text-center text-sm text-[#A0AAB7]">
                   No annual observations are available for this period.
                 </p>
               )}
@@ -435,7 +448,7 @@ Do not invent missing observations or claim this is live data.
                 DATA SOURCE · NASA GISS GISTEMP V4
               </p>
 
-              <p className="mt-2 text-xs leading-5 text-[#858D97]">
+              <p className="mt-2 text-xs leading-5 text-[#A0AAB7]">
                 Annual global surface temperature anomalies relative
                 to the 1951–1980 average. This is a historical dataset
                 snapshot, not a live feed. Only available completed
@@ -445,20 +458,29 @@ Do not invent missing observations or claim this is live data.
           </>
         )}
       </div>
+
+      {/* Space timeline */}
       <SpaceTimeline birthYear={studentProfile?.birthYear} />
+
+      {/* Environmental timeline */}
       <EnvironmentalTimeline birthYear={studentProfile?.birthYear} />
+
+      {/* Cinematic five-chapter science story */}
       <AIScienceStory
-  studentProfile={studentProfile}
-  temperatureData={temperatureData}
-  birthYearRecord={birthYearRecord}
-  latestRecord={latestRecord}
-  spaceMilestones={SPACE_MILESTONES}
-  environmentalMilestones={ENVIRONMENTAL_MILESTONES}
-/>
-<FutureClimateOutlook
-  studentProfile={studentProfile}
-  onExplain={onExplain}
-/>
+        studentProfile={studentProfile}
+        temperatureData={temperatureData}
+        birthYearRecord={birthYearRecord}
+        latestRecord={latestRecord}
+        spaceMilestones={SPACE_MILESTONES}
+        environmentalMilestones={ENVIRONMENTAL_MILESTONES}
+      />
+
+      {/* Future climate outlook */}
+      <FutureClimateOutlook
+        studentProfile={studentProfile}
+        onExplain={onExplain}
+      />
+
     </section>
   )
 }

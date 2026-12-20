@@ -8,10 +8,17 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  ReferenceLine,
 } from 'recharts'
 
 import { fetchGlobalTemperature } from '../../services/api/globalTemperature'
-import { Thermometer, TrendingUp } from 'lucide-react'
+import {
+  Thermometer,
+  TrendingUp,
+  Database,
+  Sparkles,
+  CalendarDays,
+} from 'lucide-react'
 
 function TemperatureOverview({ onExplain }) {
   const [temperatureData, setTemperatureData] = useState([])
@@ -37,20 +44,20 @@ function TemperatureOverview({ onExplain }) {
   }, [])
 
   const latestRecord = temperatureData.at(-1)
-const previousRecord = temperatureData.at(-2)
+  const previousRecord = temperatureData.at(-2)
 
-function handleExplain() {
-  if (!latestRecord || !previousRecord || !onExplain) return
+  function handleExplain() {
+    if (!latestRecord || !previousRecord || !onExplain) return
 
-  const recentRecords = temperatureData
-    .slice(-10)
-    .map(
-      (record) =>
-        `${record.year}: ${record.anomaly.toFixed(2)} °C`
-    )
-    .join('\n')
+    const recentRecords = temperatureData
+      .slice(-10)
+      .map(
+        (record) =>
+          `${record.year}: ${record.anomaly.toFixed(2)} °C`
+      )
+      .join('\n')
 
-  const context = `
+    const context = `
 DATASET: NASA GISS GISTEMP v4
 DATA TYPE: Annual global surface temperature anomalies
 UNIT: Degrees Celsius (°C)
@@ -77,38 +84,48 @@ Do not invent missing values or claim this is live data.
 Explain the comparison at the student's learning level.
 `
 
-  onExplain(context.trim())
-}
-  return (
-    <section className="mt-8 rounded-2xl border border-white/[0.08] bg-[#101216] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.18)] md:p-7">
+    onExplain(context.trim())
+  }
 
+  return (
+    <section className="cosmos-glass overflow-hidden rounded-3xl p-5 md:p-7">
       {/* Header */}
-      <div className="flex items-start gap-3">
-        <div className="rounded-xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.07] p-2.5 text-[#A9D9E8]">
-          <Thermometer size={19} strokeWidth={1.7} />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.08] p-3 text-[#A9D9E8]">
+            <Thermometer size={20} strokeWidth={1.7} />
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] text-[#A9D9E8]">
+              NASA · GLOBAL CLIMATE DATA
+            </div>
+
+            <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#F2F6F8] md:text-2xl">
+              Global Temperature Explorer
+            </h2>
+
+            <p className="mt-2 max-w-2xl text-xs leading-5 text-[#8796A2]">
+              Discover how Earth's global surface temperature anomaly
+              has changed across historical observations.
+            </p>
+          </div>
         </div>
 
-        <div>
-          <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A9D9E8]">
-            NASA · GLOBAL CLIMATE DATA
-          </p>
-
-          <h2 className="mt-2 text-xl font-semibold tracking-tight text-[#F4F5F6] md:text-2xl">
-            Global Temperature Explorer
-          </h2>
-
-          <p className="mt-2 max-w-2xl text-xs leading-5 text-[#858D97]">
-            Explore how Earth's global surface temperature anomaly
-            has changed throughout recorded history.
-          </p>
+        <div className="flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.035] px-3 py-2 text-[10px] text-[#AAB9C2]">
+          <Database size={13} className="text-[#A9D9E8]" />
+          GISTEMP v4
         </div>
       </div>
 
       {/* Loading */}
       {loading && (
-        <p className="mt-8 text-sm text-[#858D97]">
-          Loading NASA temperature data...
-        </p>
+        <div className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6">
+          <div className="flex items-center gap-3 text-sm text-[#A4B2BC]">
+            <TrendingUp size={17} className="animate-pulse text-[#A9D9E8]" />
+            Loading NASA temperature records...
+          </div>
+        </div>
       )}
 
       {/* Error */}
@@ -118,65 +135,76 @@ Explain the comparison at the student's learning level.
         </div>
       )}
 
+      {/* Empty data */}
+      {!loading && !error && temperatureData.length === 0 && (
+        <div className="mt-6 rounded-xl border border-white/[0.08] bg-white/[0.025] p-5 text-sm text-[#9AA7B2]">
+          No temperature records are currently available.
+        </div>
+      )}
+
       {/* Data */}
       {!loading && !error && latestRecord && (
         <>
-          {/* Latest Temperature */}
+          {/* Summary Cards */}
           <div className="mt-7 grid gap-4 md:grid-cols-[1fr_auto]">
-
-            <div className="rounded-2xl border border-white/[0.07] bg-[#191D23] p-5 md:p-6">
+            <div className="relative overflow-hidden rounded-2xl border border-[#A9D9E8]/15 bg-[radial-gradient(ellipse_at_90%_0%,rgba(109,183,204,0.15),transparent_48%),rgba(10,19,27,0.85)] p-5 md:p-6">
               <div className="flex items-center gap-2">
                 <TrendingUp size={15} className="text-[#A9D9E8]" />
-                <p className="text-[10px] font-medium tracking-[0.15em] text-[#A1A7B0]">
+                <p className="text-[10px] font-semibold tracking-[0.15em] text-[#A7B6C0]">
                   LATEST COMPLETED ANNUAL ANOMALY
                 </p>
               </div>
 
-              <p className="mt-4 text-4xl font-semibold tracking-tight text-[#B9E4F0] md:text-5xl">
+              <p className="mt-5 text-4xl font-semibold tracking-tighter text-[#B9E4F0] md:text-5xl">
                 {latestRecord.anomaly > 0 ? '+' : ''}
                 {latestRecord.anomaly.toFixed(2)}°C
               </p>
 
-              <p className="mt-3 text-xs text-[#858D97]">
-                Year: {latestRecord.year}
-                <span className="mx-2 text-[#505761]">·</span>
-                Baseline: 1951–1980
-              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#8B9AA5]">
+                <CalendarDays size={13} />
+                <span>Year: {latestRecord.year}</span>
+                <span className="text-[#56636D]">·</span>
+                <span>Baseline: 1951–1980</span>
+              </div>
             </div>
 
-            <div className="flex flex-col justify-center rounded-2xl border border-white/[0.07] bg-[#191D23] p-5 md:min-w-48 md:p-6">
-              <p className="text-[10px] tracking-[0.15em] text-[#737B85]">
-                DATA COVERAGE
-              </p>
+            <div className="rounded-2xl border border-white/[0.09] bg-[#0B131B]/75 p-5 md:min-w-52 md:p-6">
+              <div className="flex items-center gap-2 text-[#A9D9E8]">
+                <Database size={14} />
+                <p className="text-[10px] font-semibold tracking-[0.15em]">
+                  DATA COVERAGE
+                </p>
+              </div>
 
-              <p className="mt-3 text-2xl font-semibold text-[#E7EDF2]">
+              <p className="mt-5 text-2xl font-semibold tracking-tight text-[#E7EDF2]">
                 {temperatureData[0].year}–{latestRecord.year}
               </p>
 
-              <p className="mt-2 text-xs text-[#858D97]">
+              <p className="mt-2 text-xs text-[#8796A2]">
                 Historical annual records
               </p>
 
-              <p className="mt-1 text-xs text-[#A9D9E8]">
+              <p className="mt-3 inline-flex rounded-full border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.06] px-3 py-1.5 text-[10px] text-[#B9E4F0]">
                 {temperatureData.length} data points
               </p>
             </div>
           </div>
 
           {/* Historical Chart */}
-          <div className="mt-7 rounded-2xl border border-white/[0.07] bg-[#191D23] p-4 md:p-6">
+          <div className="mt-6 rounded-2xl border border-white/[0.09] bg-[#0B131B]/75 p-4 md:p-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-[#F4F5F6]">
+                <h3 className="text-sm font-semibold text-[#F0F4F6]">
                   Historical Temperature Trend
                 </h3>
-                <p className="mt-1 text-xs text-[#737B85]">
+
+                <p className="mt-1 text-xs text-[#81909B]">
                   Global surface temperature anomaly · °C
                 </p>
               </div>
 
-              <span className="rounded-lg border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.06] px-3 py-1.5 text-[10px] font-medium text-[#A9D9E8]">
-                1880–Present
+              <span className="rounded-lg border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.06] px-3 py-1.5 text-[10px] font-medium text-[#B9E4F0]">
+                {temperatureData[0].year}–{latestRecord.year}
               </span>
             </div>
 
@@ -192,17 +220,17 @@ Explain the comparison at the student's learning level.
                   }}
                 >
                   <CartesianGrid
-                    stroke="#343A43"
+                    stroke="rgba(183,205,218,0.10)"
                     strokeDasharray="3 5"
                     vertical={false}
                   />
 
                   <XAxis
                     dataKey="year"
-                    stroke="#737B85"
+                    stroke="#73838F"
                     tick={{
                       fontSize: 10,
-                      fill: '#858D97',
+                      fill: '#91A0AA',
                     }}
                     minTickGap={35}
                     tickLine={false}
@@ -210,23 +238,30 @@ Explain the comparison at the student's learning level.
                   />
 
                   <YAxis
-                    stroke="#737B85"
+                    stroke="#73838F"
                     tick={{
                       fontSize: 10,
-                      fill: '#858D97',
+                      fill: '#91A0AA',
                     }}
                     tickFormatter={(value) => `${value}°`}
                     tickLine={false}
                     axisLine={false}
                   />
 
+                  <ReferenceLine
+                    y={0}
+                    stroke="rgba(190,210,220,0.35)"
+                    strokeDasharray="4 4"
+                  />
+
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#101216',
-                      border: '1px solid rgba(255,255,255,0.12)',
+                      backgroundColor: '#101923',
+                      border: '1px solid rgba(169,217,232,0.18)',
                       borderRadius: '12px',
-                      color: '#F4F5F6',
+                      color: '#F4F6F8',
                       fontSize: '12px',
+                      boxShadow: '0 12px 35px rgba(0,0,0,0.3)',
                     }}
                     formatter={(value) => [
                       `${Number(value).toFixed(2)}°C`,
@@ -243,55 +278,67 @@ Explain the comparison at the student's learning level.
                     type="monotone"
                     dataKey="anomaly"
                     stroke="#A9D9E8"
-                    strokeWidth={2.2}
+                    strokeWidth={2.3}
                     dot={false}
                     activeDot={{
                       r: 5,
                       fill: '#A9D9E8',
-                      stroke: '#101216',
+                      stroke: '#101923',
                       strokeWidth: 2,
                     }}
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
             </div>
 
-            <div className="mt-4 flex items-center gap-2">
-              <span className="h-0.5 w-5 rounded-full bg-[#A9D9E8]" />
-              <span className="text-[10px] text-[#858D97]">
-                Annual global temperature anomaly
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+              <div className="flex items-center gap-2">
+                <span className="h-0.5 w-5 rounded-full bg-[#A9D9E8]" />
+                <span className="text-[10px] text-[#91A0AA]">
+                  Annual global temperature anomaly
+                </span>
+              </div>
+
+              <span className="text-[10px] text-[#71808B]">
+                Reference line: 0°C anomaly
               </span>
             </div>
           </div>
-{/* AI Dataset Explanation */}
-<button
-  type="button"
-  onClick={handleExplain}
-  disabled={!onExplain || temperatureData.length < 2}
-  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3 text-sm font-medium text-[#A9D9E8] transition hover:bg-[#A9D9E8]/[0.13] disabled:cursor-not-allowed disabled:opacity-40"
->
-  Explain this dataset with AI
-</button>
+
+          {/* AI Dataset Explanation */}
+          <button
+            type="button"
+            onClick={handleExplain}
+            disabled={!onExplain || temperatureData.length < 2}
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3.5 text-sm font-medium text-[#BDE5EF] transition hover:border-[#A9D9E8]/35 hover:bg-[#A9D9E8]/[0.13] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Sparkles size={16} />
+            Explain this dataset with AI
+          </button>
+
           {/* Scientific Information */}
           <div className="mt-6 border-t border-white/[0.08] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10px] font-medium tracking-[0.15em] text-[#737B85]">
-                DATA SOURCE
-              </span>
+              <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.15em] text-[#8796A2]">
+                <Database size={13} />
+                SCIENTIFIC DATA SOURCE
+              </div>
 
               <span className="text-xs font-medium text-[#A9D9E8]">
                 NASA GISS · GISTEMP v4
               </span>
             </div>
 
-            <p className="mt-3 text-xs leading-5 text-[#858D97]">
+            <p className="mt-3 text-xs leading-5 text-[#8796A2]">
               Values represent global surface temperature anomalies
               relative to the 1951–1980 average, not absolute temperatures.
             </p>
 
-            <p className="mt-2 text-[10px] text-[#646B75]">
-              Annual records are displayed only when completed and available
-              in the source dataset.
+            <p className="mt-2 text-[10px] leading-5 text-[#71808B]">
+              Annual records are displayed only when completed and
+              available in the source dataset. This is a stored dataset
+              snapshot, not a live feed.
             </p>
           </div>
         </>

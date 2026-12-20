@@ -3,7 +3,6 @@ import {
   ENVIRONMENTAL_MILESTONES,
 } from '../../data/environmentalMilestones'
 
-
 function EnvironmentalTimeline({ birthYear }) {
   const year = Number(birthYear)
 
@@ -17,7 +16,7 @@ function EnvironmentalTimeline({ birthYear }) {
     : ENVIRONMENTAL_MILESTONES
 
   return (
-    <section className="rounded-2xl border border-white/[0.08] bg-[#101216] p-5 md:p-7">
+    <section className="cosmos-glass cosmos-glass-hover overflow-hidden rounded-2xl p-5 md:p-7">
       <div>
         <p className="text-[10px] font-semibold tracking-[0.18em] text-[#A9D9E8]">
           OUR PLANET · HUMANITY'S RESPONSE
@@ -27,19 +26,19 @@ function EnvironmentalTimeline({ birthYear }) {
           Environmental Milestones
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-[#858D97]">
+        <p className="mt-2 text-sm leading-6 text-[#A0AAB7]">
           Explore important international efforts to protect
           Earth's environment and address climate change.
         </p>
 
-        <p className="mt-3 text-xs text-[#737B85]">
+        <p className="mt-3 text-xs text-[#929EAE]">
           {hasBirthYear
             ? `Showing selected milestones from ${year} onward.`
             : 'Showing all selected historical milestones.'}
         </p>
       </div>
 
-      <div className="relative mt-7 space-y-7 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-px before:bg-white/[0.10]">
+      <div className="relative mt-7 space-y-7 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-px before:bg-[#A9D9E8]/20">
         {milestones.length > 0 ? (
           milestones.map((item) => {
             const Icon = item.icon
@@ -49,17 +48,17 @@ function EnvironmentalTimeline({ birthYear }) {
                 key={item.year}
                 className="relative flex gap-4"
               >
-                <div className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#A9D9E8]/20 bg-[#17212A] text-[#A9D9E8]">
+                <div className="cosmos-glass relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#A9D9E8]">
                   <Icon size={16} />
                 </div>
 
-                <div className="min-w-0 flex-1 rounded-xl border border-white/[0.07] bg-[#191D23] p-4">
+                <div className="cosmos-glass cosmos-glass-hover min-w-0 flex-1 rounded-xl p-4 md:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#A9D9E8]">
                       {item.date}
                     </span>
 
-                    <span className="rounded-full border border-white/[0.08] px-2.5 py-1 text-[10px] text-[#858D97]">
+                    <span className="rounded-full border border-white/[0.10] bg-white/[0.03] px-2.5 py-1 text-[10px] text-[#A0AAB7]">
                       {item.category}
                     </span>
                   </div>
@@ -68,7 +67,7 @@ function EnvironmentalTimeline({ birthYear }) {
                     {item.title}
                   </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-[#858D97]">
+                  <p className="mt-2 text-sm leading-6 text-[#A0AAB7]">
                     {item.description}
                   </p>
 
@@ -85,8 +84,8 @@ function EnvironmentalTimeline({ birthYear }) {
             )
           })
         ) : (
-          <div className="rounded-xl border border-white/[0.07] bg-[#191D23] p-5">
-            <p className="text-sm leading-6 text-[#858D97]">
+          <div className="cosmos-glass rounded-xl p-5">
+            <p className="text-sm leading-6 text-[#A0AAB7]">
               No selected milestones are available from your
               birth year onward. You can view all milestones
               by removing your birth year from your profile.
@@ -95,7 +94,7 @@ function EnvironmentalTimeline({ birthYear }) {
         )}
       </div>
 
-      <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs leading-5 text-[#737B85]">
+      <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs leading-5 text-[#929EAE]">
         Selected historical milestones, not a complete history
         of environmental action. Dates and descriptions are
         linked to official institutional sources.

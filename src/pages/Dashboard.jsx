@@ -1,3 +1,4 @@
+
 import {
   getLearningProfile,
   buildLearningContext,
@@ -6,7 +7,7 @@ import { getTopicPerformance } from '../utils/quizHistory'
 import { generateLearningPlan } from '../services/api/learningPlan'
 import { useEffect, useMemo, useState } from 'react'
 import AIChat from '../components/ai/AIChat'
-import EarthScene from '../components/dashboard/EarthScene'
+import NasaEarthView from '../components/dashboard/NasaEarthView'
 import {
   Activity,
   Thermometer,
@@ -127,7 +128,7 @@ async function requestLearningPlan(cacheKey, payload) {
             })
           )
         } catch {
-          // The plan can still be used if browser storage is unavailable.
+          // The plan remains usable if browser storage is unavailable.
         }
 
         return result.plan
@@ -141,41 +142,44 @@ async function requestLearningPlan(cacheKey, payload) {
 
   return learningPlanRequests.get(cacheKey)
 }
+
 const learningInsights = {
-    5: {
-      title: 'Why is Earth getting warmer?',
-      description:
-        'Earth is like a blanket-wrapped planet. Some gases trap heat and make it warmer.',
-      activity: 'Discover how our atmosphere works.',
-    },
-    9: {
-      title: 'Understanding the greenhouse effect',
-      description:
-        'Greenhouse gases absorb and re-emit infrared radiation, influencing Earth’s energy balance.',
-      activity: 'Explore the relationship between greenhouse gases and temperature.',
-    },
-    11: {
-      title: 'Earth’s energy balance',
-      description:
-        'Climate change involves changes in radiative forcing, energy absorption and outgoing longwave radiation.',
-      activity: 'Investigate temperature anomalies and climate trends.',
-    },
-  }
+  5: {
+    title: 'Why is Earth getting warmer?',
+    description:
+      'Earth is like a blanket-wrapped planet. Some gases trap heat and make it warmer.',
+    activity: 'Discover how our atmosphere works.',
+  },
+  9: {
+    title: 'Understanding the greenhouse effect',
+    description:
+      'Greenhouse gases absorb and re-emit infrared radiation, influencing Earth’s energy balance.',
+    activity:
+      'Explore the relationship between greenhouse gases and temperature.',
+  },
+  11: {
+    title: 'Earth’s energy balance',
+    description:
+      'Climate change involves changes in radiative forcing, energy absorption and outgoing longwave radiation.',
+    activity: 'Investigate temperature anomalies and climate trends.',
+  },
+}
 
 function Dashboard({ onNavigate, studentProfile }) {
   const classLevel = studentProfile?.classLevel || '9'
   const learningProfile = getLearningProfile(classLevel)
+
   const topicPerformance = useMemo(
-  () =>
-    getTopicPerformance(classLevel).filter((item) =>
-      LEARNING_TOPICS.includes(item.topic)
-    ),
-  [classLevel]
-)
+    () =>
+      getTopicPerformance(classLevel).filter((item) =>
+        LEARNING_TOPICS.includes(item.topic)
+      ),
+    [classLevel]
+  )
 
-  
+  const currentInsight =
+    learningInsights[classLevel] || learningInsights[9]
 
-  const currentInsight = learningInsights[classLevel] || learningInsights[9]
   const [aqi, setAqi] = useState(null)
   const [aqiLoading, setAqiLoading] = useState(true)
   const [aqiError, setAqiError] = useState('')
@@ -185,11 +189,12 @@ function Dashboard({ onNavigate, studentProfile }) {
   const [temperatureError, setTemperatureError] = useState('')
 
   const [learningPlan, setLearningPlan] = useState(null)
-const [learningPlanLoading, setLearningPlanLoading] = useState(true)
-const [learningPlanError, setLearningPlanError] = useState('')
- const displayPlan =
-  learningPlan ||
-  createFallbackPlan(classLevel, currentInsight, topicPerformance)
+  const [learningPlanLoading, setLearningPlanLoading] = useState(true)
+  const [learningPlanError, setLearningPlanError] = useState('')
+
+  const displayPlan =
+    learningPlan ||
+    createFallbackPlan(classLevel, currentInsight, topicPerformance)
 
   useEffect(() => {
     async function loadAQI() {
@@ -214,7 +219,9 @@ const [learningPlanError, setLearningPlanError] = useState('')
           time: data.current.time,
         })
       } catch (error) {
-        setAqiError(error.message || 'Unable to load air quality data.')
+        setAqiError(
+          error.message || 'Unable to load air quality data.'
+        )
       } finally {
         setAqiLoading(false)
       }
@@ -249,92 +256,87 @@ const [learningPlanError, setLearningPlanError] = useState('')
     loadTemperature()
   }, [])
 
-useEffect(() => {
-  if (aqiLoading || temperatureLoading) return
+  useEffect(() => {
+    if (aqiLoading || temperatureLoading) return
 
-  let active = true
+    let active = true
 
-  async function loadLearningPlan() {
-    setLearningPlanLoading(true)
-    setLearningPlanError('')
+    async function loadLearningPlan() {
+      setLearningPlanLoading(true)
+      setLearningPlanError('')
 
-  
-
-    const context = buildLearningContext({
-      classLevel,
-      topicPerformance,
-      aqi,
-      temperature,
-    })
-
-    
-
-    
-
-    const date = getTodayKey()
-    const cacheKey = `ecocosmos_learning_plan_${date}_${classLevel}`
-
-    const signature = JSON.stringify({
-      date,
-      classLevel,
-      topicPerformance,
-      aqi: aqi ? { value: aqi.value, time: aqi.time } : null,
-      temperature: temperature
-        ? { year: temperature.year, anomaly: temperature.anomaly }
-        : null,
-    })
-
-    try {
-      const cached = localStorage.getItem(cacheKey)
-
-      if (cached) {
-        const parsed = JSON.parse(cached)
-
-        if (parsed.signature === signature && parsed.plan) {
-  if (active) {
-    setLearningPlan(parsed.plan)
-    setLearningPlanLoading(false)
-  }
-  return
-}
-      }
-    } catch {
-      // Continue with AI generation if cached data is unavailable.
-    }
-
-    try {
-      const plan = await requestLearningPlan(cacheKey, {
+      const context = buildLearningContext({
         classLevel,
-        context,
-        signature,
+        topicPerformance,
+        aqi,
+        temperature,
       })
 
-      if (active) setLearningPlan(plan)
-    } catch (error) {
-      if (active) {
-        setLearningPlanError(
-          error.message || 'Unable to generate your learning plan.'
-        )
+      const date = getTodayKey()
+      const cacheKey = `ecocosmos_learning_plan_${date}_${classLevel}`
+
+      const signature = JSON.stringify({
+        date,
+        classLevel,
+        topicPerformance,
+        aqi: aqi ? { value: aqi.value, time: aqi.time } : null,
+        temperature: temperature
+          ? { year: temperature.year, anomaly: temperature.anomaly }
+          : null,
+      })
+
+      try {
+        const cached = localStorage.getItem(cacheKey)
+
+        if (cached) {
+          const parsed = JSON.parse(cached)
+
+          if (parsed.signature === signature && parsed.plan) {
+            if (active) {
+              setLearningPlan(parsed.plan)
+              setLearningPlanLoading(false)
+            }
+            return
+          }
+        }
+      } catch {
+        // Continue with AI generation if cached data is unavailable.
       }
-    } finally {
-      if (active) setLearningPlanLoading(false)
+
+      try {
+        const plan = await requestLearningPlan(cacheKey, {
+          classLevel,
+          context,
+          signature,
+        })
+
+        if (active) setLearningPlan(plan)
+      } catch (error) {
+        if (active) {
+          setLearningPlanError(
+            error.message || 'Unable to generate your learning plan.'
+          )
+        }
+      } finally {
+        if (active) setLearningPlanLoading(false)
+      }
     }
-  }
 
-  loadLearningPlan()
+    loadLearningPlan()
 
-  return () => {
-    active = false
-  }
-}, [
-  classLevel,
-  topicPerformance,
-  aqi,
-  temperature,
-  aqiLoading,
-  temperatureLoading,
-  currentInsight,
-])
+    return () => {
+      active = false
+    }
+  }, [
+    classLevel,
+    topicPerformance,
+    aqi,
+    temperature,
+    aqiLoading,
+    temperatureLoading,
+    currentInsight,
+  ])
+
   return (
     <div className="space-y-8">
       {/* Welcome */}
@@ -345,8 +347,8 @@ useEffect(() => {
 
         <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
           {studentProfile?.name
-  ? `Welcome, ${studentProfile.name}.`
-  : 'Explore Our Universe.'}
+            ? `Welcome, ${studentProfile.name}.`
+            : 'Explore Our Universe.'}
         </h1>
 
         <p className="mt-2 text-sm text-[#858D97]">
@@ -354,112 +356,100 @@ useEffect(() => {
         </p>
       </section>
 
-            {/* Welcome */}
-      <section>
-        {/* Existing welcome content stays here */}
-      </section>
+      {/* Personalised Daily Learning Plan */}
+      <section className="cosmos-glass cosmos-glass-hover rounded-2xl p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[9px] font-medium tracking-[0.15em] text-[#A9D9E8]">
+              YOUR LEARNING TRACK · CLASS {classLevel}
+            </p>
 
-      
-{/* Personalised Daily Learning Plan */}
-<section className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5 md:p-6">
-  <div className="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
-        YOUR LEARNING TRACK · CLASS {classLevel}
-      </p>
+            <h2 className="mt-2 text-xl font-semibold">
+              Your Daily Science Journey
+            </h2>
+          </div>
 
-      <h2 className="mt-2 text-xl font-semibold">
-        Your Daily Science Journey
-      </h2>
-    </div>
+          <span className="rounded-full border border-white/[0.10] bg-white/[0.03] px-3 py-1 text-[10px] text-[#A9D9E8]">
+            {learningProfile.level}
+          </span>
+        </div>
 
-    <span className="rounded-full border border-white/[0.08] px-3 py-1 text-[10px] text-[#A9D9E8]">
-      {learningProfile.level}
-    </span>
-  </div>
-
-  {/* Daily Discovery */}
-  <div className="mt-6 rounded-xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.04] p-4">
-    <p className="text-[10px] tracking-[0.18em] text-[#A9D9E8]">
-      DAILY DISCOVERY
-    </p>
-
-    <h3 className="mt-3 text-lg font-semibold">
-      {displayPlan.discovery.title}
-    </h3>
-
-    <p className="mt-2 text-sm leading-6 text-[#A5ADB7]">
-      {displayPlan.discovery.description}
-    </p>
-
-    <p className="mt-3 text-[10px] text-[#858D97]">
-      {displayPlan.discovery.topic}
-    </p>
-  </div>
-
-  {/* Recommended Topics */}
-  <div className="mt-6">
-    <div className="flex items-center justify-between">
-      <h3 className="text-sm font-semibold">
-        Recommended for You
-      </h3>
-
-      {learningPlanLoading && (
-        <span className="text-[10px] text-[#858D97]">
-          Preparing your plan...
-        </span>
-      )}
-    </div>
-
-    <div className="mt-3 grid gap-3 md:grid-cols-3">
-      {displayPlan.recommendations.map((item, index) => (
-        <div
-          key={item.topic}
-          className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
-        >
-          <p className="text-[10px] text-[#A9D9E8]">
-            TOPIC 0{index + 1}
+        {/* Daily Discovery */}
+        <div className="mt-6 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.055] p-4 transition-colors hover:border-[#A9D9E8]/30">
+          <p className="text-[10px] font-medium tracking-[0.18em] text-[#A9D9E8]">
+            DAILY DISCOVERY
           </p>
 
-          <h4 className="mt-2 text-sm font-medium">
-            {item.topic}
-          </h4>
+          <h3 className="mt-3 text-lg font-semibold">
+            {displayPlan.discovery.title}
+          </h3>
 
-          <p className="mt-2 text-xs leading-5 text-[#858D97]">
-            {item.reason}
+          <p className="mt-2 text-sm leading-6 text-[#A5ADB7]">
+            {displayPlan.discovery.description}
+          </p>
+
+          <p className="mt-3 text-[10px] text-[#858D97]">
+            {displayPlan.discovery.topic}
           </p>
         </div>
-      ))}
-    </div>
-  </div>
 
-  {/* Learning Activity */}
-  <div className="mt-5 border-t border-white/[0.07] pt-4">
-    <p className="text-[10px] tracking-[0.18em] text-[#A9D9E8]">
-      TRY THIS ACTIVITY
-    </p>
+        {/* Recommended Topics */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold">
+              Recommended for You
+            </h3>
 
-    <h3 className="mt-2 text-sm font-semibold">
-      {displayPlan.activity.title}
-    </h3>
+            {learningPlanLoading && (
+              <span className="text-[10px] text-[#858D97]">
+                Preparing your plan...
+              </span>
+            )}
+          </div>
 
-    <p className="mt-2 text-xs leading-5 text-[#858D97]">
-      {displayPlan.activity.instructions}
-    </p>
-  </div>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            {displayPlan.recommendations.map((item, index) => (
+              <div
+                key={item.topic}
+                className="cosmos-glass cosmos-glass-hover rounded-xl p-4"
+              >
+                <p className="text-[10px] font-medium text-[#A9D9E8]">
+                  TOPIC 0{index + 1}
+                </p>
 
-  {learningPlanError && (
-    <p className="mt-4 text-[10px] text-[#858D97]">
-      AI plan unavailable. Showing your class-adaptive learning suggestions.
-    </p>
-  )}
-</section>
+                <h4 className="mt-2 text-sm font-medium">
+                  {item.topic}
+                </h4>
 
+                <p className="mt-2 text-xs leading-5 text-[#858D97]">
+                  {item.reason}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
 
-      {/* PASTE CLASS-ADAPTIVE LEARNING SECTION HERE */}
+        {/* Learning Activity */}
+        <div className="mt-5 border-t border-white/[0.08] pt-4">
+          <p className="text-[10px] font-medium tracking-[0.18em] text-[#A9D9E8]">
+            TRY THIS ACTIVITY
+          </p>
 
-      {/* Main Dashboard */}
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]"></div>
+          <h3 className="mt-2 text-sm font-semibold">
+            {displayPlan.activity.title}
+          </h3>
+
+          <p className="mt-2 text-xs leading-5 text-[#858D97]">
+            {displayPlan.activity.instructions}
+          </p>
+        </div>
+
+        {learningPlanError && (
+          <p className="mt-4 text-[10px] text-[#858D97]">
+            AI plan unavailable. Showing your class-adaptive learning suggestions.
+          </p>
+        )}
+      </section>
 
       {/* Main Dashboard */}
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -470,12 +460,13 @@ useEffect(() => {
               <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
                 EARTH IN FOCUS
               </p>
+
               <h2 className="mt-2 text-lg font-semibold">
                 Earth — Our Living Planet
               </h2>
             </div>
 
-            <EarthScene />
+            <NasaEarthView />
           </section>
 
           {/* Data Modules */}
@@ -484,6 +475,7 @@ useEffect(() => {
               <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
                 SCIENTIFIC EXPLORATION
               </p>
+
               <h2 className="mt-2 text-lg font-semibold">
                 Explore Data
               </h2>
@@ -496,9 +488,11 @@ useEffect(() => {
                 return (
                   <div
                     key={module.title}
-                    className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5 transition-colors hover:border-[#A9D9E8]/25"
+                    className="cosmos-glass cosmos-glass-hover rounded-2xl p-5"
                   >
-                    <Icon size={19} className="text-[#A9D9E8]" />
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.07]">
+                      <Icon size={19} className="text-[#A9D9E8]" />
+                    </div>
 
                     <button
                       onClick={() =>
@@ -511,10 +505,10 @@ useEffect(() => {
                               : undefined
                         )
                       }
-                      className="mt-4 flex items-center gap-1 text-[10px] text-[#A9D9E8] hover:text-white"
+                      className="mt-4 flex items-center gap-1 text-xs font-medium text-[#A9D9E8] hover:text-white"
                     >
                       Explore
-                      <ArrowUpRight size={13} />
+                      <ArrowUpRight size={14} />
                     </button>
 
                     <p className="mt-2 text-xs leading-5 text-[#858D97]">
@@ -523,7 +517,7 @@ useEffect(() => {
 
                     {/* AQI Data */}
                     {module.title === 'Air Quality' && (
-                      <div className="mt-4 border-t border-white/[0.07] pt-3">
+                      <div className="mt-4 border-t border-white/[0.08] pt-3">
                         {aqiLoading ? (
                           <p className="text-xs text-[#858D97]">
                             Loading live data...
@@ -559,7 +553,7 @@ useEffect(() => {
 
                     {/* NASA Temperature Data */}
                     {module.title === 'Global Temperature' && (
-                      <div className="mt-4 border-t border-white/[0.07] pt-3">
+                      <div className="mt-4 border-t border-white/[0.08] pt-3">
                         {temperatureLoading ? (
                           <p className="text-xs text-[#858D97]">
                             Loading NASA data...
@@ -603,12 +597,11 @@ useEffect(() => {
         </div>
 
         {/* AI Assistant Panel */}
-        {/* AI Assistant Panel */}
-<AIChat
-  studentProfile={studentProfile}
-  compact
-  onExpand={() => onNavigate('AI Science Explainer')}
-/>
+        <AIChat
+          studentProfile={studentProfile}
+          compact
+          onExpand={() => onNavigate('AI Science Explainer')}
+        />
       </div>
     </div>
   )
