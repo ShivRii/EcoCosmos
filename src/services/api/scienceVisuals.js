@@ -244,7 +244,22 @@ export async function getScienceVisuals({
     selectedClass === '5'
       ? ['pixabay', 'wikimedia', 'nasa']
       : ['nasa', 'wikimedia']
-
+if (chapterId === 'planet') {
+  console.log('[Chapter 4 Debug]', {
+    classLevel: selectedClass,
+    nasaQuery,
+    wikimediaQuery,
+    sources,
+    nasaResults: (providerImages.nasa || []).map((image) => ({
+      title: image.title,
+      description: image.description?.slice(0, 180),
+    })),
+    wikimediaResults: (providerImages.wikimedia || []).map((image) => ({
+      title: image.title,
+      description: image.description?.slice(0, 180),
+    })),
+  })
+}
   const orderedImages = orderedProviders.flatMap((provider) =>
     filterAndRankImages(providerImages[provider] || [], chapterId)
   )
