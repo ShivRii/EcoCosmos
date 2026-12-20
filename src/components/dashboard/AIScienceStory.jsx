@@ -188,18 +188,9 @@ function MarkdownContent({ children }) {
 }
 
 /* New: Dynamic public scientific imagery for each chapter. */
-function ChapterVisuals({ visuals, loading, classLevel, birthYear }) {
-  const imageLimit =
-    classLevel === '5' ? 1 : classLevel === '11' ? 3 : 2
 
-  const images = visuals?.images?.slice(0, imageLimit) || []
-
-  const gridClass =
-    imageLimit === 1
-      ? 'grid-cols-1'
-      : imageLimit === 2
-        ? 'grid-cols-1 sm:grid-cols-2'
-        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+function ChapterVisuals({ visuals, loading, birthYear }) {
+  const images = visuals?.images?.slice(0, 3) || []
 
   return (
     <div className="mb-6 border-b border-white/[0.08] pb-6">
@@ -226,27 +217,28 @@ function ChapterVisuals({ visuals, loading, classLevel, birthYear }) {
           Finding relevant scientific imagery...
         </div>
       ) : images.length > 0 ? (
-        <div className={`grid ${gridClass} gap-3`}>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {images.map((image) => (
             <figure
               key={`${image.source}-${image.id}`}
               className="min-w-0 overflow-hidden rounded-xl border border-white/[0.09] bg-[#080E16]"
             >
-             <a
-  href={image.pageUrl}
-  target="_blank"
-  rel="noopener noreferrer"
-  aria-label={`Open source for ${image.title}`}
-  className="block w-full overflow-hidden bg-[#080E16]"
->
-  <img
-    src={image.imageUrl}
-    alt={image.title || 'Scientific educational image'}
-    loading="lazy"
-    referrerPolicy="no-referrer"
-    className="block h-auto w-full object-contain object-center transition duration-300 hover:brightness-110"
-  />
-</a>
+              <a
+                href={image.pageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open source for ${image.title}`}
+                className="block w-full overflow-hidden bg-[#080E16]"
+              >
+                <img
+                  src={image.imageUrl}
+                  alt={image.title || 'Scientific educational image'}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="block h-auto w-full object-contain object-center transition duration-300 hover:brightness-110"
+                />
+              </a>
+
               <figcaption className="space-y-2 p-3">
                 <p className="line-clamp-2 text-xs font-medium leading-5 text-[#E0E7ED]">
                   {image.title}
@@ -293,6 +285,7 @@ function ChapterVisuals({ visuals, loading, classLevel, birthYear }) {
     </div>
   )
 }
+
 
 function AIScienceStory({
   studentProfile,
@@ -786,7 +779,6 @@ Requirements:
                     <ChapterVisuals
                       visuals={chapterVisuals[chapter.number]}
                       loading={visualsLoading}
-                      classLevel={classLevel}
                       birthYear={hasBirthYear ? birthYear : null}
                     />
 

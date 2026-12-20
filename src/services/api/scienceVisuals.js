@@ -50,33 +50,48 @@ const CHAPTER_CONFIG = {
       'wetland', 'habitat',
     ],
   },
- future: {
-  topic: 'renewable energy climate adaptation sustainable cities climate projections',
-  child: 'solar panels wind turbines clean energy sustainable Earth educational illustration',
-  intermediate: 'renewable energy sustainable cities climate change adaptation educational diagram',
-  advanced: 'climate projections renewable energy carbon capture Earth system scientific visualization',
-  keywords: [
-    'renewable energy',
-    'solar energy',
-    'solar panels',
-    'wind energy',
-    'wind turbines',
-    'clean energy',
-    'sustainable city',
-    'sustainable cities',
-    'climate projection',
-    'climate projections',
-    'climate scenario',
-    'climate adaptation',
-    'climate mitigation',
-    'carbon capture',
-    'electric vehicle',
-    'ecosystem restoration',
-    'forest restoration',
-    'ocean conservation',
-  ],
-}, 
+  future: {
+    topic: 'renewable energy climate adaptation sustainable cities climate projections',
+    child: 'solar panels wind turbines clean energy sustainable Earth educational illustration',
+    intermediate: 'renewable energy sustainable cities climate change adaptation educational diagram',
+    advanced: 'climate projections renewable energy carbon capture Earth system scientific visualization',
+    keywords: [
+      'renewable energy',
+      'renewable',
+      'solar energy',
+      'solar panels',
+      'photovoltaic',
+      'wind energy',
+      'wind turbines',
+      'wind power',
+      'clean energy',
+      'sustainable city',
+      'sustainable cities',
+      'sustainability',
+      'climate projection',
+      'climate projections',
+      'climate scenario',
+      'climate adaptation',
+      'climate mitigation',
+      'carbon capture',
+      'electric vehicle',
+      'electric vehicles',
+      'ecosystem restoration',
+      'forest restoration',
+      'reforestation',
+      'ocean conservation',
+      'energy storage',
+      'battery storage',
+      'hydroelectric',
+      'geothermal energy',
+      'green technology',
+      'energy transition',
+      'climate action',
+      'environmental conservation',
+    ],
+  },
 }
+
 const CLASS_VISUAL_SETTINGS = {
   5: {
     mode: 'simple',
@@ -117,26 +132,23 @@ function getImageScore(image, chapter) {
     .join(' ')
     .toLowerCase()
     .replace(/[_-]/g, ' ')
-
-  if (chapter === 'future') {
-    return keywords.reduce((score, keyword) => {
-      return score + (text.includes(keyword) ? 1 : 0)
-    }, 0)
-  }
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
   return keywords.reduce((score, keyword) => {
-    return score + (text.includes(keyword) ? 1 : 0)
+    const normalizedKeyword = keyword.toLowerCase()
+    return score + (text.includes(normalizedKeyword) ? 1 : 0)
   }, 0)
 }
+
 function filterAndRankImages(images, chapter) {
   return images
-    .filter((image) => {
-      return (
-        image?.imageUrl &&
-        image?.pageUrl &&
-        getImageScore(image, chapter) > 0
-      )
-    })
+    .filter((image) => (
+      image?.imageUrl &&
+      image?.pageUrl &&
+      getImageScore(image, chapter) > 0
+    ))
     .map((image) => ({
       image,
       score: getImageScore(image, chapter),
@@ -158,10 +170,6 @@ function uniqueImages(images) {
   })
 }
 
-/**
- * Retrieves and ranks public science imagery
- * according to the selected chapter and class.
- */
 export async function getScienceVisuals({
   chapter,
   birthYear,
