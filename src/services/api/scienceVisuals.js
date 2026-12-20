@@ -50,20 +50,33 @@ const CHAPTER_CONFIG = {
       'wetland', 'habitat',
     ],
   },
-  future: {
-    topic: 'Earth future climate scientific visualization',
-    child: 'Earth future climate cartoon educational illustration',
-    intermediate: 'future climate scenarios educational scientific diagram',
-    advanced: 'climate projections Earth system scientific visualization',
-    keywords: [
-      'future', 'climate projection', 'climate scenario',
-      'renewable energy', 'solar energy', 'wind energy',
-      'sustainability', 'clean energy', 'climate adaptation',
-      'environmental technology',
-    ],
-  },
+ future: {
+  topic: 'renewable energy climate adaptation sustainable cities climate projections',
+  child: 'solar panels wind turbines clean energy sustainable Earth educational illustration',
+  intermediate: 'renewable energy sustainable cities climate change adaptation educational diagram',
+  advanced: 'climate projections renewable energy carbon capture Earth system scientific visualization',
+  keywords: [
+    'renewable energy',
+    'solar energy',
+    'solar panels',
+    'wind energy',
+    'wind turbines',
+    'clean energy',
+    'sustainable city',
+    'sustainable cities',
+    'climate projection',
+    'climate projections',
+    'climate scenario',
+    'climate adaptation',
+    'climate mitigation',
+    'carbon capture',
+    'electric vehicle',
+    'ecosystem restoration',
+    'forest restoration',
+    'ocean conservation',
+  ],
+}, 
 }
-
 const CLASS_VISUAL_SETTINGS = {
   5: {
     mode: 'simple',
@@ -105,11 +118,16 @@ function getImageScore(image, chapter) {
     .toLowerCase()
     .replace(/[_-]/g, ' ')
 
+  if (chapter === 'future') {
+    return keywords.reduce((score, keyword) => {
+      return score + (text.includes(keyword) ? 1 : 0)
+    }, 0)
+  }
+
   return keywords.reduce((score, keyword) => {
     return score + (text.includes(keyword) ? 1 : 0)
   }, 0)
 }
-
 function filterAndRankImages(images, chapter) {
   return images
     .filter((image) => {

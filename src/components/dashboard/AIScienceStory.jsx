@@ -232,19 +232,19 @@ function ChapterVisuals({ visuals, loading, classLevel, birthYear }) {
               key={`${image.source}-${image.id}`}
               className="min-w-0 overflow-hidden rounded-xl border border-white/[0.09] bg-[#080E16]"
             >
-              <a
+             <a
   href={image.pageUrl}
   target="_blank"
   rel="noopener noreferrer"
   aria-label={`Open source for ${image.title}`}
-  className="block aspect-[16/9] w-full overflow-hidden bg-[#080E16]"
+  className="block w-full overflow-hidden bg-[#080E16]"
 >
   <img
     src={image.imageUrl}
     alt={image.title || 'Scientific educational image'}
     loading="lazy"
     referrerPolicy="no-referrer"
-    className="h-full w-full object-contain object-center transition duration-300 hover:brightness-110"
+    className="block h-auto w-full object-contain object-center transition duration-300 hover:brightness-110"
   />
 </a>
               <figcaption className="space-y-2 p-3">
