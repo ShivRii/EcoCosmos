@@ -41,7 +41,8 @@ function SpaceExplorer({ studentProfile, onExplain }) {
   }
 
   const currentLearning = spaceLearning[classLevel] || spaceLearning[9]
-  function explainAsteroidData() {
+  
+function explainAsteroidData() {
   if (!asteroids.length || !onExplain) return
 
   const observations = asteroids.map((asteroid) => {
@@ -50,6 +51,7 @@ function SpaceExplorer({ studentProfile, onExplain }) {
 
     return {
       name: asteroid.name,
+      absolute_magnitude_h: asteroid.absolute_magnitude_h ?? null,
       diameter_min_m: diameter?.estimated_diameter_min ?? null,
       diameter_max_m: diameter?.estimated_diameter_max ?? null,
       miss_distance_km: approach?.miss_distance?.kilometers ?? null,
@@ -57,21 +59,34 @@ function SpaceExplorer({ studentProfile, onExplain }) {
         approach?.relative_velocity?.kilometers_per_hour ?? null,
       close_approach_date: approach?.close_approach_date ?? null,
       potentially_hazardous:
-        asteroid.is_potentially_hazardous_asteroid,
+        asteroid.is_potentially_hazardous_asteroid ?? null,
     }
   })
 
   onExplain(`
 DATASET: NASA Near Earth Object Web Service (NeoWs)
 DATA TYPE: Near-Earth asteroid observations
+
 OBSERVATIONS:
 ${JSON.stringify(observations, null, 2)}
 
 INSTRUCTIONS:
 Explain these actual asteroid observations at the student's class level.
-Interpret diameter, miss distance, relative velocity and hazardous classification.
+
+Interpret diameter, absolute magnitude, miss distance,
+relative velocity and NASA's potentially hazardous flag.
+
 Use the supplied values and units.
-Do not invent missing values or imply that potentially hazardous means an impact is predicted.
+Treat the NASA potentially hazardous flag as the supplied
+classification when it is available.
+
+If the flag is null, say it is unavailable.
+Do not independently classify an asteroid without the
+necessary orbital and magnitude information.
+
+Never substitute miss distance for MOID.
+Do not imply that potentially hazardous means an impact is predicted.
+Do not invent missing values.
 `)
 }
 
@@ -88,6 +103,7 @@ function explainSolarData() {
   onExplain(`
 DATASET: NASA DONKI
 DATA TYPE: Solar flare observations
+
 OBSERVATIONS:
 ${JSON.stringify(observations, null, 2)}
 
@@ -98,6 +114,7 @@ Use the supplied observations only.
 Do not invent missing values, dates or solar events.
 `)
 }
+
   
 async function loadSpaceData() {
   setLoading(true)
