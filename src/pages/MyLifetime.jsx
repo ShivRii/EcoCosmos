@@ -1,6 +1,7 @@
 import SpaceTimeline from '../components/dashboard/SpaceTimeline'
 import EnvironmentalTimeline from '../components/dashboard/EnvironmentalTimeline'
 import AIScienceStory from '../components/dashboard/AIScienceStory'
+import FutureClimateOutlook from '../components/dashboard/FutureClimateOutlook'
 
 import { SPACE_MILESTONES } from '../data/spaceMilestones'
 import {
@@ -453,6 +454,10 @@ Do not invent missing observations or claim this is live data.
   latestRecord={latestRecord}
   spaceMilestones={SPACE_MILESTONES}
   environmentalMilestones={ENVIRONMENTAL_MILESTONES}
+/>
+<FutureClimateOutlook
+  studentProfile={studentProfile}
+  onExplain={onExplain}
 />
     </section>
   )
