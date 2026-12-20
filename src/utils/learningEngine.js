@@ -47,3 +47,91 @@ export function getAdaptiveContent(classLevel, content) {
 
   return selectedContent
 }
+
+export function analyseTopicPerformance(topicPerformance = []) {
+  const validTopics = topicPerformance.filter(
+    (item) =>
+      item &&
+      typeof item.topic === 'string' &&
+      Number.isFinite(item.attempted) &&
+      Number.isFinite(item.correct) &&
+      item.attempted > 0
+  )
+
+  return {
+    weakTopics: validTopics.filter(
+      (item) => item.attempted >= 2 && item.accuracy < 60
+    ),
+
+    developingTopics: validTopics.filter(
+      (item) => item.attempted >= 2 &&
+        item.accuracy >= 60 &&
+        item.accuracy < 80
+    ),
+
+    strongTopics: validTopics.filter(
+      (item) => item.attempted >= 2 && item.accuracy >= 80
+    ),
+
+    insufficientData: validTopics.filter(
+      (item) => item.attempted < 2
+    ),
+  }
+}
+
+export function buildLearningContext({
+  classLevel,
+  topicPerformance = [],
+  aqi = null,
+  temperature = null,
+}) {
+  const profile = getLearningProfile(classLevel)
+  const analysis = analyseTopicPerformance(topicPerformance)
+
+  return {
+    student: {
+      classLevel: String(classLevel || '9'),
+      learningLevel: profile.level,
+      explanationStyle: profile.explanationStyle,
+      vocabulary: profile.vocabulary,
+      scienceDepth: profile.scienceDepth,
+      exampleStyle: profile.exampleStyle,
+      recommendationStyle: profile.recommendationStyle,
+    },
+
+    performance: {
+      weakTopics: analysis.weakTopics,
+      developingTopics: analysis.developingTopics,
+      strongTopics: analysis.strongTopics,
+      insufficientData: analysis.insufficientData,
+    },
+
+    availableScientificData: {
+      airQuality: aqi,
+      globalTemperature: temperature,
+    },
+  }
+}
+
+export function buildLearningPrompt() {
+  return [
+    'Create a personalised daily science learning plan for this EcoCosmos student.',
+    '',
+    'Include:',
+    '1. One interesting daily science discovery or concept.',
+    '2. Three personalised topics to explore next.',
+    '3. A short explanation of why each topic is recommended.',
+    '4. One practical learning activity.',
+    '',
+    'Personalisation rules:',
+    '- Adapt vocabulary, depth and examples to the student class.',
+    '- Prioritise weak topics without ignoring curiosity and strengths.',
+    '- Do not label topics weak when there is insufficient quiz data.',
+    '- Never invent quiz scores or scientific observations.',
+    '- Use supplied AQI and temperature observations only when available.',
+    '- Clearly distinguish measured/modelled observations from scientific explanations.',
+    '- Do not describe an educational concept as a live event or discovery.',
+    '- If there is insufficient performance data, provide general class-appropriate recommendations.',
+    '- Keep the response concise, useful and scientifically accurate.',
+  ].join('\n')
+}

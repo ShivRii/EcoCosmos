@@ -1,6 +1,11 @@
-import { getLearningProfile } from '../utils/learningEngine'
-import AIChat from '../components/ai/AIChat'
+import {
+  getLearningProfile,
+  buildLearningContext,
+} from '../utils/learningEngine'
+import { getTopicPerformance } from '../utils/quizHistory'
+import { generateLearningPlan } from '../services/api/learningPlan'
 import { useEffect, useState } from 'react'
+import AIChat from '../components/ai/AIChat'
 import EarthScene from '../components/dashboard/EarthScene'
 import {
   Activity,
@@ -44,6 +49,99 @@ function getAQICategory(value) {
   return 'Hazardous'
 }
 
+const LEARNING_TOPICS = [
+  'Earth Science',
+  'Climate Science',
+  'Atmospheric Science',
+  'Environmental Science',
+  'Astronomy',
+  'Space Science',
+  'Orbital Mechanics',
+  'Solar Physics',
+]
+
+const learningPlanRequests = new Map()
+
+function getTodayKey() {
+  const date = new Date()
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+
+function createFallbackPlan(classLevel, insight, performance) {
+  const defaults = {
+    5: ['Earth Science', 'Climate Science', 'Astronomy'],
+    9: ['Climate Science', 'Atmospheric Science', 'Solar Physics'],
+    11: ['Atmospheric Science', 'Orbital Mechanics', 'Solar Physics'],
+  }
+
+  const validPerformance = performance.filter((item) =>
+    LEARNING_TOPICS.includes(item.topic)
+  )
+
+  const prioritised = [
+    ...validPerformance.filter((item) => item.accuracy < 80),
+    ...validPerformance.filter((item) => item.accuracy >= 80),
+    ...(defaults[classLevel] || defaults[9]).map((topic) => ({ topic })),
+  ]
+
+  const uniqueTopics = [
+    ...new Map(
+      prioritised.map((item) => [item.topic, item])
+    ).values(),
+  ].slice(0, 3)
+
+  return {
+    discovery: {
+      title: insight.title,
+      description: insight.description,
+      topic: 'Climate Science',
+    },
+    recommendations: uniqueTopics.map((item) => ({
+      topic: item.topic,
+      reason: Number.isFinite(item.accuracy)
+        ? `Your quiz accuracy is ${item.accuracy}% across ${item.attempted} attempts.`
+        : 'Explore this topic to build your scientific understanding.',
+    })),
+    activity: {
+      title: 'Explore and observe',
+      instructions: insight.activity,
+    },
+  }
+}
+
+async function requestLearningPlan(cacheKey, payload) {
+  if (!learningPlanRequests.has(cacheKey)) {
+    const request = generateLearningPlan(payload)
+      .then((result) => {
+        try {
+          localStorage.setItem(
+            cacheKey,
+            JSON.stringify({
+              signature: payload.signature,
+              plan: result.plan,
+            })
+          )
+        } catch {
+          // The plan can still be used if browser storage is unavailable.
+        }
+
+        return result.plan
+      })
+      .finally(() => {
+        learningPlanRequests.delete(cacheKey)
+      })
+
+    learningPlanRequests.set(cacheKey, request)
+  }
+
+  return learningPlanRequests.get(cacheKey)
+}
+
 function Dashboard({ onNavigate, studentProfile }) {
   const classLevel = studentProfile?.classLevel || '9'
   const learningProfile = getLearningProfile(classLevel)
@@ -70,6 +168,7 @@ function Dashboard({ onNavigate, studentProfile }) {
   }
 
   const currentInsight = learningInsights[classLevel] || learningInsights[9]
+ 
   const [aqi, setAqi] = useState(null)
   const [aqiLoading, setAqiLoading] = useState(true)
   const [aqiError, setAqiError] = useState('')
@@ -77,6 +176,13 @@ function Dashboard({ onNavigate, studentProfile }) {
   const [temperature, setTemperature] = useState(null)
   const [temperatureLoading, setTemperatureLoading] = useState(true)
   const [temperatureError, setTemperatureError] = useState('')
+
+  const [learningPlan, setLearningPlan] = useState(null)
+const [learningPlanLoading, setLearningPlanLoading] = useState(true)
+const [learningPlanError, setLearningPlanError] = useState('')
+ const displayPlan =
+  learningPlan ||
+  createFallbackPlan(classLevel, currentInsight, [])
 
   useEffect(() => {
     async function loadAQI() {
@@ -136,6 +242,90 @@ function Dashboard({ onNavigate, studentProfile }) {
     loadTemperature()
   }, [])
 
+useEffect(() => {
+  if (aqiLoading || temperatureLoading) return
+
+  let active = true
+
+  async function loadLearningPlan() {
+    setLearningPlanLoading(true)
+    setLearningPlanError('')
+
+    const topicPerformance = getTopicPerformance().filter((item) =>
+      LEARNING_TOPICS.includes(item.topic)
+    )
+
+    const context = buildLearningContext({
+      classLevel,
+      topicPerformance,
+      aqi,
+      temperature,
+    })
+
+    
+
+    
+
+    const date = getTodayKey()
+    const cacheKey = `ecocosmos_learning_plan_${date}_${classLevel}`
+
+    const signature = JSON.stringify({
+      date,
+      classLevel,
+      topicPerformance,
+      aqi: aqi ? { value: aqi.value, time: aqi.time } : null,
+      temperature: temperature
+        ? { year: temperature.year, anomaly: temperature.anomaly }
+        : null,
+    })
+
+    try {
+      const cached = localStorage.getItem(cacheKey)
+
+      if (cached) {
+        const parsed = JSON.parse(cached)
+
+        if (parsed.signature === signature && parsed.plan) {
+          if (active) setLearningPlan(parsed.plan)
+          return
+        }
+      }
+    } catch {
+      // Continue with AI generation if cached data is unavailable.
+    }
+
+    try {
+      const plan = await requestLearningPlan(cacheKey, {
+        classLevel,
+        context,
+        signature,
+      })
+
+      if (active) setLearningPlan(plan)
+    } catch (error) {
+      if (active) {
+        setLearningPlanError(
+          error.message || 'Unable to generate your learning plan.'
+        )
+      }
+    } finally {
+      if (active) setLearningPlanLoading(false)
+    }
+  }
+
+  loadLearningPlan()
+
+  return () => {
+    active = false
+  }
+}, [
+  classLevel,
+  aqi,
+  temperature,
+  aqiLoading,
+  temperatureLoading,
+  currentInsight,
+])
   return (
     <div className="space-y-8">
       {/* Welcome */}
@@ -160,30 +350,102 @@ function Dashboard({ onNavigate, studentProfile }) {
         {/* Existing welcome content stays here */}
       </section>
 
-      {/* Class-Adaptive Learning */}
-<section className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5">
+      
+{/* Personalised Daily Learning Plan */}
+<section className="rounded-2xl border border-white/[0.08] bg-[#111419] p-5 md:p-6">
   <div className="flex flex-wrap items-center justify-between gap-3">
-    <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
-      YOUR LEARNING TRACK · CLASS {classLevel}
-    </p>
+    <div>
+      <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
+        YOUR LEARNING TRACK · CLASS {classLevel}
+      </p>
+
+      <h2 className="mt-2 text-xl font-semibold">
+        Your Daily Science Journey
+      </h2>
+    </div>
 
     <span className="rounded-full border border-white/[0.08] px-3 py-1 text-[10px] text-[#A9D9E8]">
       {learningProfile.level}
     </span>
   </div>
 
-  <h2 className="mt-4 text-lg font-semibold">
-    {currentInsight.title}
-  </h2>
+  {/* Daily Discovery */}
+  <div className="mt-6 rounded-xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.04] p-4">
+    <p className="text-[10px] tracking-[0.18em] text-[#A9D9E8]">
+      DAILY DISCOVERY
+    </p>
 
-  <p className="mt-2 max-w-2xl text-sm leading-6 text-[#858D97]">
-    {currentInsight.description}
-  </p>
+    <h3 className="mt-3 text-lg font-semibold">
+      {displayPlan.discovery.title}
+    </h3>
 
-  <p className="mt-4 text-xs text-[#A9D9E8]">
-    {currentInsight.activity}
-  </p>
+    <p className="mt-2 text-sm leading-6 text-[#A5ADB7]">
+      {displayPlan.discovery.description}
+    </p>
+
+    <p className="mt-3 text-[10px] text-[#858D97]">
+      {displayPlan.discovery.topic}
+    </p>
+  </div>
+
+  {/* Recommended Topics */}
+  <div className="mt-6">
+    <div className="flex items-center justify-between">
+      <h3 className="text-sm font-semibold">
+        Recommended for You
+      </h3>
+
+      {learningPlanLoading && (
+        <span className="text-[10px] text-[#858D97]">
+          Preparing your plan...
+        </span>
+      )}
+    </div>
+
+    <div className="mt-3 grid gap-3 md:grid-cols-3">
+      {displayPlan.recommendations.map((item, index) => (
+        <div
+          key={item.topic}
+          className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
+        >
+          <p className="text-[10px] text-[#A9D9E8]">
+            TOPIC 0{index + 1}
+          </p>
+
+          <h4 className="mt-2 text-sm font-medium">
+            {item.topic}
+          </h4>
+
+          <p className="mt-2 text-xs leading-5 text-[#858D97]">
+            {item.reason}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  {/* Learning Activity */}
+  <div className="mt-5 border-t border-white/[0.07] pt-4">
+    <p className="text-[10px] tracking-[0.18em] text-[#A9D9E8]">
+      TRY THIS ACTIVITY
+    </p>
+
+    <h3 className="mt-2 text-sm font-semibold">
+      {displayPlan.activity.title}
+    </h3>
+
+    <p className="mt-2 text-xs leading-5 text-[#858D97]">
+      {displayPlan.activity.instructions}
+    </p>
+  </div>
+
+  {learningPlanError && (
+    <p className="mt-4 text-[10px] text-[#858D97]">
+      AI plan unavailable. Showing your class-adaptive learning suggestions.
+    </p>
+  )}
 </section>
+
 
       {/* PASTE CLASS-ADAPTIVE LEARNING SECTION HERE */}
 

@@ -1,6 +1,8 @@
+import DailyQuiz from '../pages/DailyQuiz'
 import AIChat from '../components/ai/AIChat'
 import Onboarding from '../pages/Onboarding'
 import Profile from '../pages/Profile'
+import Achievements from '../pages/Achievements'
 import {
   getStudentProfile,
   saveStudentProfile,
@@ -21,12 +23,14 @@ import {
   CalendarDays,
   Trophy,
   UserRound,
+  ClipboardList,
 } from 'lucide-react'
 
 const navigation = [
   { name: 'Overview', icon: LayoutDashboard },
   { name: 'Earth Explorer', icon: Earth },
   { name: 'Space Explorer', icon: Orbit },
+  { name: 'Daily Quiz', icon: ClipboardList },
   { name: 'AI Science Explainer', icon: Sparkles },
   { name: 'My Lifetime', icon: CalendarDays },
   { name: 'Achievements', icon: Trophy },
@@ -67,6 +71,10 @@ function renderPage() {
   onExplain={handleExplainWithAI}
 />
   )
+  case 'Daily Quiz':
+  return <DailyQuiz studentProfile={studentProfile} />
+  case 'Achievements':
+  return <Achievements />
 case 'Profile':
   return (
     <Profile
