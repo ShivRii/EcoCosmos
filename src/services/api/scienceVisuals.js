@@ -11,30 +11,56 @@ const CHAPTER_CONFIG = {
     child: 'Earth globe planet cartoon educational illustration',
     intermediate: 'Earth from space atmosphere continents educational diagram',
     advanced: 'Earth observation satellite global systems scientific visualization',
+    keywords: [
+      'earth', 'globe', 'planet', 'blue marble',
+      'continent', 'atmosphere', 'world',
+    ],
   },
   climate: {
     topic: 'climate glaciers global warming',
     child: 'global warming melting glacier cartoon educational illustration',
     intermediate: 'climate change glacier retreat comparison educational diagram',
     advanced: 'glacier retreat climate research satellite scientific visualization',
+    keywords: [
+      'climate', 'glacier', 'ice sheet', 'melting ice',
+      'global warming', 'greenhouse', 'temperature',
+      'sea level', 'drought', 'carbon',
+    ],
   },
   space: {
     topic: 'space exploration spacecraft planets missions',
     child: 'cartoon planets astronauts solar system rocket educational illustration',
     intermediate: 'space exploration spacecraft planetary mission educational diagram',
     advanced: 'NASA planetary mission spacecraft scientific imagery',
+    keywords: [
+      'space', 'astronaut', 'rocket', 'spacecraft',
+      'satellite', 'solar system', 'orbit', 'telescope',
+      'mars', 'moon', 'saturn', 'jupiter', 'galaxy',
+      'planetary mission',
+    ],
   },
   planet: {
     topic: 'Earth oceans forests biodiversity ecosystems',
     child: 'cartoon Earth ocean coral reef rainforest educational illustration',
     intermediate: 'ocean ecosystems rainforest biodiversity educational diagram',
     advanced: 'Earth biodiversity ocean ecosystem scientific visualization',
+    keywords: [
+      'ocean', 'coral', 'reef', 'forest', 'rainforest',
+      'ecosystem', 'biodiversity', 'wildlife', 'marine',
+      'wetland', 'habitat',
+    ],
   },
   future: {
     topic: 'Earth future climate scientific visualization',
     child: 'Earth future climate cartoon educational illustration',
     intermediate: 'future climate scenarios educational scientific diagram',
     advanced: 'climate projections Earth system scientific visualization',
+    keywords: [
+      'future', 'climate projection', 'climate scenario',
+      'renewable energy', 'solar energy', 'wind energy',
+      'sustainability', 'clean energy', 'climate adaptation',
+      'environmental technology',
+    ],
   },
 }
 
@@ -68,12 +94,43 @@ function normalizeChapter(chapter) {
   return CHAPTER_CONFIG[chapter] ? chapter : 'beginning'
 }
 
+function getImageScore(image, chapter) {
+  const keywords = CHAPTER_CONFIG[chapter].keywords
+
+  const text = [
+    image?.title || '',
+    image?.description || '',
+  ]
+    .join(' ')
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+
+  return keywords.reduce((score, keyword) => {
+    return score + (text.includes(keyword) ? 1 : 0)
+  }, 0)
+}
+
+function filterAndRankImages(images, chapter) {
+  return images
+    .filter((image) => {
+      return (
+        image?.imageUrl &&
+        image?.pageUrl &&
+        getImageScore(image, chapter) > 0
+      )
+    })
+    .map((image) => ({
+      image,
+      score: getImageScore(image, chapter),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .map((item) => item.image)
+}
+
 function uniqueImages(images) {
   const seen = new Set()
 
   return images.filter((image) => {
-    if (!image?.imageUrl || !image?.pageUrl) return false
-
     const key = image.imageUrl.split('?')[0]
 
     if (seen.has(key)) return false
@@ -83,35 +140,9 @@ function uniqueImages(images) {
   })
 }
 
-function shuffleImages(images) {
-  const shuffled = [...images]
-
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
-  }
-
-  return shuffled
-}
-
-function isRelevantPixabayImage(image, chapter) {
-  const text = `${image.title || ''} ${image.description || ''}`.toLowerCase()
-
-  const keywords = {
-    beginning: ['earth', 'globe', 'planet', 'world'],
-    climate: ['climate', 'glacier', 'global warming', 'environment', 'ice'],
-    space: ['space', 'planet', 'astronaut', 'rocket', 'solar', 'saturn', 'galaxy'],
-    planet: ['earth', 'ocean', 'coral', 'reef', 'forest', 'rainforest', 'biodiversity'],
-    future: ['earth', 'climate', 'environment', 'future', 'planet', 'warming'],
-  }
-
-  return keywords[chapter].some((keyword) => text.includes(keyword))
-}
-
 /**
- * Retrieves class-adaptive public science imagery.
- * Class 5 prioritizes Pixabay illustrations.
- * Classes 9 and 11 prioritize NASA and Wikimedia.
+ * Retrieves and ranks public science imagery
+ * according to the selected chapter and class.
  */
 export async function getScienceVisuals({
   chapter,
@@ -125,6 +156,7 @@ export async function getScienceVisuals({
   const config = CHAPTER_CONFIG[chapterId]
 
   let nasaQuery = config.topic
+
   let wikimediaQuery =
     selectedClass === '5'
       ? config.child
@@ -132,11 +164,14 @@ export async function getScienceVisuals({
         ? config.advanced
         : config.intermediate
 
-  let pixabayQuery = config.child
+  const pixabayQuery = config.child
 
   if (chapterId === 'space' && spaceMilestones.length > 0) {
     const relevantMissions = spaceMilestones
-      .filter((item) => !birthYear || Number(item.year) >= Number(birthYear))
+      .filter(
+        (item) =>
+          !birthYear || Number(item.year) >= Number(birthYear)
+      )
       .slice(0, 2)
       .map((item) => item.title)
 
@@ -147,7 +182,10 @@ export async function getScienceVisuals({
 
   if (chapterId === 'planet' && environmentalMilestones.length > 0) {
     const relevantEvents = environmentalMilestones
-      .filter((item) => !birthYear || Number(item.year) >= Number(birthYear))
+      .filter(
+        (item) =>
+          !birthYear || Number(item.year) >= Number(birthYear)
+      )
       .slice(0, 2)
       .map((item) => item.title)
 
@@ -184,29 +222,16 @@ export async function getScienceVisuals({
       result.status === 'fulfilled' ? result.value : []
   })
 
-  let orderedImages
+  const orderedProviders =
+    selectedClass === '5'
+      ? ['pixabay', 'wikimedia', 'nasa']
+      : ['nasa', 'wikimedia']
 
-  if (selectedClass === '5') {
-    const pixabayImages = providerImages.pixabay.filter((image) =>
-      isRelevantPixabayImage(image, chapterId)
-    )
+  const orderedImages = orderedProviders.flatMap((provider) =>
+    filterAndRankImages(providerImages[provider] || [], chapterId)
+  )
 
-    const wikimediaImages = providerImages.wikimedia
-    const nasaImages = providerImages.nasa
-
-    orderedImages = [
-      ...pixabayImages,
-      ...wikimediaImages,
-      ...nasaImages,
-    ]
-  } else {
-    orderedImages = [
-      ...providerImages.nasa,
-      ...providerImages.wikimedia,
-    ]
-  }
-
-  const images = shuffleImages(uniqueImages(orderedImages))
+  const images = uniqueImages(orderedImages)
 
   return {
     chapter: chapterId,

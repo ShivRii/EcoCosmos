@@ -233,21 +233,20 @@ function ChapterVisuals({ visuals, loading, classLevel, birthYear }) {
               className="min-w-0 overflow-hidden rounded-xl border border-white/[0.09] bg-[#080E16]"
             >
               <a
-                href={image.pageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open source for ${image.title}`}
-                className="block overflow-hidden"
-              >
-                <img
-                  src={image.imageUrl}
-                  alt={image.title}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="aspect-[16/9] w-full object-cover transition duration-500 hover:scale-[1.035]"
-                />
-              </a>
-
+  href={image.pageUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`Open source for ${image.title}`}
+  className="block aspect-[16/9] w-full overflow-hidden bg-[#080E16]"
+>
+  <img
+    src={image.imageUrl}
+    alt={image.title || 'Scientific educational image'}
+    loading="lazy"
+    referrerPolicy="no-referrer"
+    className="h-full w-full object-contain object-center transition duration-300 hover:brightness-110"
+  />
+</a>
               <figcaption className="space-y-2 p-3">
                 <p className="line-clamp-2 text-xs font-medium leading-5 text-[#E0E7ED]">
                   {image.title}
