@@ -179,59 +179,37 @@ function SpaceExplorer({ studentProfile, onExplain }) {
     )
   }
 
-  function explainAsteroidData() {
-    if (!asteroids.length || !onExplain) return
+  
+function explainAsteroidData() {
+  if (!asteroids.length || !onExplain) return
 
-    const observations = asteroids.map((asteroid) => {
-      const approach = asteroid.close_approach_data?.[0]
-      const diameter = asteroid.estimated_diameter?.meters
+  const observations = asteroids.slice(0, 5).map((asteroid) => {
+    const approach = asteroid.close_approach_data?.[0]
+    const diameter = asteroid.estimated_diameter?.meters
 
-      return {
-        name: asteroid.name ?? null,
-        nasa_neo_id: asteroid.id ?? null,
-        absolute_magnitude_h:
-          asteroid.absolute_magnitude_h ?? null,
-        diameter_min_m:
-          diameter?.estimated_diameter_min ?? null,
-        diameter_max_m:
-          diameter?.estimated_diameter_max ?? null,
-        miss_distance_km:
-          approach?.miss_distance?.kilometers ?? null,
-        relative_velocity_kmh:
-          approach?.relative_velocity?.kilometers_per_hour ?? null,
-        close_approach_date:
-          approach?.close_approach_date ?? null,
-        potentially_hazardous:
-          asteroid.is_potentially_hazardous_asteroid ?? null,
-      }
-    })
+    return {
+      name: asteroid.name ?? 'Unknown',
+      diameter_m: diameter
+        ? [
+            diameter.estimated_diameter_min,
+            diameter.estimated_diameter_max,
+          ]
+        : null,
+      miss_distance_km: approach?.miss_distance?.kilometers ?? null,
+      velocity_kmh:
+        approach?.relative_velocity?.kilometers_per_hour ?? null,
+      approach_date: approach?.close_approach_date ?? null,
+      potentially_hazardous:
+        asteroid.is_potentially_hazardous_asteroid ?? null,
+    }
+  })
 
-    onExplain(`
-DATASET: NASA Near Earth Object Web Service (NeoWs)
-DATA TYPE: Near-Earth asteroid observations
+  const prompt = `Explain these NASA near-Earth asteroid observations for a student. Interpret size, miss distance, velocity and the potentially hazardous flag. Use the actual values and units. Explain that potentially hazardous does not mean an impact is predicted. Missing values are unavailable. Never confuse miss distance with MOID or invent data.
 
-OBSERVATIONS:
-${JSON.stringify(observations, null, 2)}
+Data: ${JSON.stringify(observations)}`
 
-INSTRUCTIONS:
-Explain these actual asteroid observations at the student's class level.
-
-Interpret diameter, absolute magnitude, miss distance,
-relative velocity and NASA's potentially hazardous flag.
-
-Use the supplied values and units.
-Treat the NASA potentially hazardous flag as the supplied
-classification when it is available.
-
-If the flag or another value is null, say it is unavailable.
-Do not independently classify an asteroid without the
-necessary orbital and magnitude information.
-
-Never substitute miss distance for MOID.
-Do not imply that potentially hazardous means an impact is predicted.
-Do not invent missing values.
-`)
-  }
+  onExplain(prompt.slice(0, 1950))
+}
 
   function explainSolarData() {
     if (!solarFlares.length || !onExplain) return
