@@ -4,12 +4,16 @@ import {
   GraduationCap,
   CalendarDays,
   UserRound,
+  CheckCircle2,
+  X,
 } from 'lucide-react'
 
 function StudentProfileForm({
   initialProfile,
   onSave,
   submitLabel = 'Continue',
+  showSuccess = false,
+  onDismissSuccess,
 }) {
   const [name, setName] = useState(initialProfile?.name || '')
   const [classLevel, setClassLevel] = useState(
@@ -42,6 +46,8 @@ function StudentProfileForm({
       )
       return
     }
+
+    setError('')
 
     onSave({
       name: name.trim(),
@@ -137,6 +143,34 @@ function StudentProfileForm({
       >
         {submitLabel}
       </button>
+
+      {showSuccess && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-[#10251F]/95 px-4 py-3 shadow-lg"
+        >
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="text-emerald-400" size={21} />
+            <div>
+              <p className="text-sm font-semibold text-emerald-300">
+                Profile updated successfully!
+              </p>
+              <p className="mt-1 text-xs text-emerald-200/65">
+                Your learning profile has been saved.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onDismissSuccess}
+            aria-label="Dismiss notification"
+            className="text-emerald-200/60 transition hover:text-white"
+          >
+            <X size={18} />
+          </button>
+        </div>
+      )}
 
       <p className="text-center text-xs text-[#626A74]">
         Your profile is stored locally on this device.
