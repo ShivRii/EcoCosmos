@@ -1,6 +1,7 @@
 import DailyQuiz from '../pages/DailyQuiz'
 import AIChat from '../components/ai/AIChat'
 import Onboarding from '../pages/Onboarding'
+import MyLifetime from '../pages/MyLifetime'
 import Profile from '../pages/Profile'
 import Achievements from '../pages/Achievements'
 import {
@@ -73,6 +74,14 @@ function renderPage() {
   )
   case 'Daily Quiz':
   return <DailyQuiz studentProfile={studentProfile} />
+  case 'My Lifetime':
+  return (
+    <MyLifetime
+      studentProfile={studentProfile}
+      onExplain={handleExplainWithAI}
+      onNavigate={(page) => setActivePage(page)}
+    />
+  )
   case 'Achievements':
   return <Achievements />
 case 'Profile':

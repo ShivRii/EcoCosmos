@@ -176,6 +176,8 @@ function DailyQuiz({ studentProfile }) {
   completed: true,
   source,
 })
+  setCompleted(true)
+  
       saveQuizResult({
   date: getTodayKey(),
   classLevel,
@@ -183,7 +185,9 @@ function DailyQuiz({ studentProfile }) {
   totalQuestions: quiz.length,
   questions: quiz,
   answers,
-})
+})  
+
+
 
       const usedQuestions = JSON.parse(
         localStorage.getItem(USED_QUESTIONS_KEY) || '[]'
