@@ -517,7 +517,7 @@ function AIChat({
           </div>
 
           {/* Recent questions from this session */}
-          <div className="cosmos-glass rounded-2xl p-5">
+          <div className="cosmos-glass hidden rounded-2xl p-5 md:block">
             <div className="flex items-center gap-3">
               <div className="rounded-xl border border-amber-200/20 bg-amber-200/[0.07] p-2.5">
                 <Clock3 size={18} className="text-amber-200" />
