@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Send,
   Sparkles,
@@ -26,7 +26,18 @@ function AIChat({
   scienceContext = '',
 }) {
   const [messages, setMessages] = useState([])
-  const [question, setQuestion] = useState('')
+const [question, setQuestion] = useState(scienceContext || '')
+const questionInputRef = useRef(null)
+
+useEffect(() => {
+  if (!scienceContext) return
+
+  questionInputRef.current?.focus({ preventScroll: true })
+  questionInputRef.current?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center',
+  })
+}, [scienceContext])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -186,7 +197,8 @@ function AIChat({
       <form onSubmit={handleSubmit} className="w-full">
         <div className="flex items-end gap-2 rounded-xl border border-white/[0.12] bg-[#0B1420]/90 p-2 shadow-inner">
           <textarea
-            value={question}
+  ref={questionInputRef}
+  value={question}
             onChange={(event) => setQuestion(event.target.value)}
             onKeyDown={(event) => {
               if (
@@ -425,8 +437,7 @@ function AIChat({
         </div>
 
         {/* Right: Science context and topic explorer */}
-        <aside className="flex min-w-0 flex-col gap-5">
-
+        <aside className="hidden min-w-0 flex-col gap-5 md:flex">
           {/* Learning profile */}
           <div className="cosmos-glass rounded-2xl p-5">
             <div className="flex items-center gap-3">
