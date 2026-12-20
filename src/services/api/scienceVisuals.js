@@ -39,50 +39,105 @@ const CHAPTER_CONFIG = {
       'planetary mission',
     ],
   },
-  
-planet: {
-  topic: 'Earth oceans forests ecosystems biodiversity',
-  child: 'cartoon Earth ocean coral reef rainforest educational illustration',
-  intermediate: 'ocean rainforest wildlife ecosystem biodiversity',
-  advanced: 'Earth ocean forest biodiversity ecosystem research',
-  keywords: [
-    'ocean', 'oceans', 'sea', 'coral', 'reef',
-    'forest', 'forests', 'rainforest', 'trees',
-    'ecosystem', 'ecosystems', 'biodiversity',
-    'wildlife', 'marine', 'wetland', 'habitat',
-    'animal', 'species', 'plant', 'plants',
-    'mangrove', 'nature', 'conservation',
-    'vegetation', 'aquatic', 'environment',
-  ],
-},
-
-  
-future: {
-  topic: 'renewable energy solar wind sustainable environment',
-  child: 'solar panels wind turbines clean energy sustainable Earth educational illustration',
-  intermediate: 'renewable energy sustainable cities climate adaptation',
-  advanced: 'renewable energy climate projections carbon capture Earth systems',
-  keywords: [
-    'renewable energy', 'renewable',
-    'solar energy', 'solar panels', 'solar power',
-    'photovoltaic', 'wind energy', 'wind turbines',
-    'wind power', 'clean energy',
-    'sustainable city', 'sustainable cities',
-    'sustainability', 'climate projection',
-    'climate projections', 'climate scenario',
-    'climate adaptation', 'climate mitigation',
-    'carbon capture', 'electric vehicle',
-    'electric vehicles', 'ecosystem restoration',
-    'forest restoration', 'reforestation',
-    'ocean conservation', 'energy storage',
-    'battery storage', 'hydroelectric',
-    'geothermal energy', 'green technology',
-    'energy transition', 'climate action',
-    'environmental conservation',
-  ],
-},
-
+  planet: {
+    topic: 'Earth oceans forests ecosystems biodiversity',
+    child: 'cartoon Earth ocean coral reef rainforest educational illustration',
+    intermediate: 'ocean rainforest wildlife ecosystem biodiversity',
+    advanced: 'Earth ocean forest biodiversity ecosystem research',
+    keywords: [
+      'ocean', 'oceans', 'sea', 'coral', 'reef',
+      'forest', 'forests', 'rainforest', 'trees',
+      'ecosystem', 'ecosystems', 'biodiversity',
+      'wildlife', 'marine', 'wetland', 'habitat',
+      'animal', 'species', 'plant', 'plants',
+      'mangrove', 'nature', 'conservation',
+      'vegetation', 'aquatic', 'environment',
+    ],
+  },
+  future: {
+    topic: 'renewable energy solar wind sustainable environment',
+    child: 'solar panels wind turbines clean energy sustainable Earth educational illustration',
+    intermediate: 'renewable energy sustainable cities climate adaptation',
+    advanced: 'renewable energy climate projections carbon capture Earth systems',
+    keywords: [
+      'renewable energy', 'renewable',
+      'solar energy', 'solar panels', 'solar power',
+      'photovoltaic', 'wind energy', 'wind turbines',
+      'wind power', 'clean energy',
+      'sustainable city', 'sustainable cities',
+      'sustainability', 'climate projection',
+      'climate projections', 'climate scenario',
+      'climate adaptation', 'climate mitigation',
+      'carbon capture', 'electric vehicle',
+      'electric vehicles', 'ecosystem restoration',
+      'forest restoration', 'reforestation',
+      'ocean conservation', 'energy storage',
+      'battery storage', 'hydroelectric',
+      'geothermal energy', 'green technology',
+      'energy transition', 'climate action',
+      'environmental conservation',
+    ],
+  },
 }
+
+// Birth-year-related environmental subjects.
+// Queries are deliberately short to avoid overly restrictive searches.
+const MILESTONE_VISUALS = [
+  {
+    title: 'Stockholm Conference',
+    query: 'environmental pollution conservation',
+    pixabayQuery: 'environment pollution',
+    keywords: [
+      'pollution', 'environment', 'conservation',
+      'environmental protection', 'human environment',
+    ],
+  },
+  {
+    title: 'Montreal Protocol',
+    query: 'ozone layer atmosphere',
+    pixabayQuery: 'ozone atmosphere',
+    keywords: [
+      'ozone', 'atmosphere', 'ozone layer',
+      'chlorofluorocarbon', 'CFC',
+    ],
+  },
+  {
+    title: 'Rio Earth Summit',
+    query: 'rainforest biodiversity ecosystem',
+    pixabayQuery: 'rainforest biodiversity',
+    keywords: [
+      'rainforest', 'forest', 'biodiversity',
+      'ecosystem', 'sustainable development',
+    ],
+  },
+  {
+    title: 'Kyoto Protocol Adopted',
+    query: 'greenhouse gas carbon emissions',
+    pixabayQuery: 'carbon emissions',
+    keywords: [
+      'greenhouse', 'carbon', 'emission',
+      'climate', 'global warming',
+    ],
+  },
+  {
+    title: 'Paris Agreement Adopted',
+    query: 'climate change renewable energy',
+    pixabayQuery: 'climate change',
+    keywords: [
+      'climate', 'renewable', 'global warming',
+      'solar', 'wind energy', 'carbon',
+    ],
+  },
+  {
+    title: 'Kigali Amendment',
+    query: 'refrigerant cooling greenhouse gas',
+    pixabayQuery: 'refrigeration cooling',
+    keywords: [
+      'refrigerant', 'refrigeration', 'cooling',
+      'hydrofluorocarbon', 'HFC', 'greenhouse',
+    ],
+  },
+]
 
 const CLASS_VISUAL_SETTINGS = {
   5: {
@@ -114,8 +169,28 @@ function normalizeChapter(chapter) {
   return CHAPTER_CONFIG[chapter] ? chapter : 'beginning'
 }
 
-function getImageScore(image, chapter) {
-  const keywords = CHAPTER_CONFIG[chapter].keywords
+function getRelevantMilestone(birthYear, milestones) {
+  const year = Number(birthYear)
+
+  if (!Number.isInteger(year) || !milestones.length) {
+    return null
+  }
+
+  return milestones.reduce((closest, current) => {
+    if (!closest) return current
+
+    return Math.abs(Number(current.year) - year) <
+      Math.abs(Number(closest.year) - year)
+      ? current
+      : closest
+  }, null)
+}
+
+function getImageScore(image, chapter, extraKeywords = []) {
+  const keywords = [
+    ...CHAPTER_CONFIG[chapter].keywords,
+    ...extraKeywords,
+  ]
 
   const text = [
     image?.title || '',
@@ -129,21 +204,20 @@ function getImageScore(image, chapter) {
     .trim()
 
   return keywords.reduce((score, keyword) => {
-    const normalizedKeyword = keyword.toLowerCase()
-    return score + (text.includes(normalizedKeyword) ? 1 : 0)
+    return score + (text.includes(keyword.toLowerCase()) ? 1 : 0)
   }, 0)
 }
 
-function filterAndRankImages(images, chapter) {
+function filterAndRankImages(images, chapter, extraKeywords = []) {
   return images
     .filter((image) => (
       image?.imageUrl &&
       image?.pageUrl &&
-      getImageScore(image, chapter) > 0
+      getImageScore(image, chapter, extraKeywords) > 0
     ))
     .map((image) => ({
       image,
-      score: getImageScore(image, chapter),
+      score: getImageScore(image, chapter, extraKeywords),
     }))
     .sort((a, b) => b.score - a.score)
     .map((item) => item.image)
@@ -173,6 +247,10 @@ export async function getScienceVisuals({
   const selectedClass = normalizeClass(classLevel)
   const config = CHAPTER_CONFIG[chapterId]
 
+  const validBirthYear = Number.isInteger(Number(birthYear))
+    ? Number(birthYear)
+    : null
+
   let nasaQuery = config.topic
 
   let wikimediaQuery =
@@ -188,7 +266,7 @@ export async function getScienceVisuals({
     const relevantMissions = spaceMilestones
       .filter(
         (item) =>
-          !birthYear || Number(item.year) >= Number(birthYear)
+          !validBirthYear || Number(item.year) >= validBirthYear
       )
       .slice(0, 2)
       .map((item) => item.title)
@@ -197,8 +275,6 @@ export async function getScienceVisuals({
       nasaQuery = `${nasaQuery} ${relevantMissions.join(' ')}`
     }
   }
-
-  
 
   const providers =
     selectedClass === '5'
@@ -227,74 +303,151 @@ export async function getScienceVisuals({
     providerImages[provider] =
       result.status === 'fulfilled' ? result.value : []
   })
-// Chapter 4: retry with broader searches if primary searches
-// return no relevant images. Preserve provider priority.
-if (chapterId === 'planet' && selectedClass !== '5') {
-  const fallbackTasks = []
 
+  // Add birth-year-related imagery only for Chapter 4.
   if (
-    filterAndRankImages(providerImages.nasa || [], chapterId).length === 0
+    chapterId === 'planet' &&
+    validBirthYear &&
+    environmentalMilestones.length > 0
   ) {
-    fallbackTasks.push([
-      'nasa',
-      () => searchNASAImages('ocean', { limit: 8 }),
-    ])
-  }
+    const selectedMilestone = getRelevantMilestone(
+      validBirthYear,
+      environmentalMilestones
+    )
 
-  if (
-    filterAndRankImages(providerImages.wikimedia || [], chapterId).length === 0
-  ) {
-    fallbackTasks.push([
-      'wikimedia',
-      () => searchWikimediaImages('ocean ecosystem', { limit: 8 }),
-    ])
-  }
+    const milestoneVisual = MILESTONE_VISUALS.find(
+      (item) => item.title === selectedMilestone?.title
+    )
 
-  const fallbackResults = await Promise.allSettled(
-    fallbackTasks.map(([, search]) => search())
-  )
+    if (milestoneVisual) {
+      const contextualProviders =
+        selectedClass === '5'
+          ? [
+              [
+                'pixabay',
+                () => searchPixabayImages(
+                  milestoneVisual.pixabayQuery,
+                  { limit: 8 }
+                ),
+              ],
+              [
+                'wikimedia',
+                () => searchWikimediaImages(
+                  milestoneVisual.query,
+                  { limit: 8 }
+                ),
+              ],
+              [
+                'nasa',
+                () => searchNASAImages(
+                  milestoneVisual.query,
+                  { limit: 8 }
+                ),
+              ],
+            ]
+          : [
+              [
+                'nasa',
+                () => searchNASAImages(
+                  milestoneVisual.query,
+                  { limit: 8 }
+                ),
+              ],
+              [
+                'wikimedia',
+                () => searchWikimediaImages(
+                  milestoneVisual.query,
+                  { limit: 8 }
+                ),
+              ],
+            ]
 
-  fallbackResults.forEach((result, index) => {
-    const provider = fallbackTasks[index][0]
+      const contextualResults = await Promise.allSettled(
+        contextualProviders.map(([, search]) => search())
+      )
 
-    sources[`${provider}Fallback`] = result.status
+      contextualResults.forEach((result, index) => {
+        const provider = contextualProviders[index][0]
 
-    if (result.status === 'fulfilled') {
-      providerImages[provider] = result.value
+        sources[`${provider}BirthYear`] = result.status
+
+        if (result.status === 'fulfilled') {
+          providerImages[provider] = [
+            ...(providerImages[provider] || []),
+            ...result.value,
+          ]
+        }
+      })
     }
-  })
-}
+  }
+
+  // Chapter 4 fallback for Class 9 and 11.
+  if (chapterId === 'planet' && selectedClass !== '5') {
+    const fallbackTasks = []
+
+    if (
+      filterAndRankImages(providerImages.nasa || [], chapterId).length === 0
+    ) {
+      fallbackTasks.push([
+        'nasa',
+        () => searchNASAImages('ocean', { limit: 8 }),
+      ])
+    }
+
+    if (
+      filterAndRankImages(providerImages.wikimedia || [], chapterId).length === 0
+    ) {
+      fallbackTasks.push([
+        'wikimedia',
+        () => searchWikimediaImages('ocean ecosystem', { limit: 8 }),
+      ])
+    }
+
+    const fallbackResults = await Promise.allSettled(
+      fallbackTasks.map(([, search]) => search())
+    )
+
+    fallbackResults.forEach((result, index) => {
+      const provider = fallbackTasks[index][0]
+
+      sources[`${provider}Fallback`] = result.status
+
+      if (result.status === 'fulfilled') {
+        providerImages[provider] = [
+          ...(providerImages[provider] || []),
+          ...result.value,
+        ]
+      }
+    })
+  }
+
   const orderedProviders =
     selectedClass === '5'
       ? ['pixabay', 'wikimedia', 'nasa']
       : ['nasa', 'wikimedia']
-if (chapterId === 'planet') {
-  console.log('[Chapter 4 Debug]', {
-    classLevel: selectedClass,
-    nasaQuery,
-    wikimediaQuery,
-    sources,
-    nasaResults: (providerImages.nasa || []).map((image) => ({
-      title: image.title,
-      description: image.description?.slice(0, 180),
-    })),
-    wikimediaResults: (providerImages.wikimedia || []).map((image) => ({
-      title: image.title,
-      description: image.description?.slice(0, 180),
-    })),
-  })
-}
+
   const orderedImages = orderedProviders.flatMap((provider) =>
-    filterAndRankImages(providerImages[provider] || [], chapterId)
+    filterAndRankImages(
+      providerImages[provider] || [],
+      chapterId,
+      chapterId === 'planet' && validBirthYear
+        ? (
+            MILESTONE_VISUALS.find(
+              (item) => item.title === getRelevantMilestone(
+                validBirthYear,
+                environmentalMilestones
+              )?.title
+            )?.keywords || []
+          )
+        : []
+    )
   )
 
   const images = uniqueImages(orderedImages)
 
   return {
     chapter: chapterId,
-    birthYear: Number.isInteger(Number(birthYear))
-      ? Number(birthYear)
-      : null,
+    birthYear: validBirthYear,
     classLevel: selectedClass,
     visualSettings: CLASS_VISUAL_SETTINGS[selectedClass],
     images,
