@@ -167,3 +167,29 @@ export async function searchWikimediaImages(query, options = {}) {
     })
     .filter((item) => item?.imageUrl && item?.pageUrl)
 }
+
+/**
+ * Search Pixabay for educational illustrations through our
+ * secure Vercel serverless endpoint.
+ */
+export async function searchPixabayImages(query, options = {}) {
+  const searchQuery = validateQuery(query)
+  const limit = validateLimit(options.limit)
+
+  const params = new URLSearchParams({
+    q: searchQuery,
+    limit: String(limit),
+  })
+
+  const response = await fetch(
+    `/api/pixabay-images?${params.toString()}`
+  )
+
+  if (!response.ok) {
+    throw new Error(`Pixabay image search failed: ${response.status}`)
+  }
+
+  const data = await response.json()
+
+  return Array.isArray(data.images) ? data.images : []
+}
