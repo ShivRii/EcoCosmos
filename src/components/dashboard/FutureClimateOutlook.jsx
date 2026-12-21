@@ -23,14 +23,14 @@ function FutureClimateOutlook({ studentProfile, onExplain }) {
 
   const periodDetails = {
     mid: {
-      label: '2041â€“2060',
+      label: '2041-2060',
       title: 'Mid-century outlook',
-      description: '20-year average global warming during 2041â€“2060.',
+      description: '20-year average global warming during 2041-2060.',
     },
     long: {
-      label: '2081â€“2100',
+      label: '2081-2100',
       title: 'End-century outlook',
-      description: '20-year average global warming during 2081â€“2100.',
+      description: '20-year average global warming during 2081-2100.',
     },
   }
 
