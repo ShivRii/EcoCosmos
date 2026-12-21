@@ -367,7 +367,7 @@ function Dashboard({ onNavigate, studentProfile }) {
         >
           <div>
             <p className="text-[9px] font-medium tracking-[0.15em] text-[#A9D9E8]">
-              YOUR LEARNING TRACK Â· CLASS {classLevel}
+              YOUR LEARNING TRACK · CLASS {classLevel}
             </p>
 
             <h2 className="mt-1.5 text-xl font-semibold tracking-tight">
@@ -591,7 +591,7 @@ function Dashboard({ onNavigate, studentProfile }) {
                         <>
                           <p className="text-2xl font-semibold">
                             {temperature.anomaly > 0 ? '+' : ''}
-                            {temperature.anomaly.toFixed(2)}Â°C
+                            {temperature.anomaly.toFixed(2)}°C
                           </p>
 
                           <p className="mt-1 text-xs text-[#A9D9E8]">

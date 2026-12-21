@@ -367,7 +367,7 @@ function Achievements() {
                       Daily Quiz
                     </p>
                     <p className="mt-1 text-[10px] text-[#929EAE]">
-                      {item.date} Â· Class {item.classLevel}
+                      {item.date} · Class {item.classLevel}
                     </p>
                   </div>
                 </div>

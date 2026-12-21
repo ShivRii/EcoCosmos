@@ -50,7 +50,7 @@ function FutureClimateOutlook({ studentProfile, onExplain }) {
     const scenarioData = chartData
       .map(
         (item) =>
-          `${item.scenario}: central estimate ${item.estimate}Â°C, very likely range ${item.low}-${item.high}Â°C`
+          `${item.scenario}: central estimate ${item.estimate}°C, very likely range ${item.low}-${item.high}°C`
       )
       .join('\n')
 
@@ -94,7 +94,7 @@ Clearly identify the 1850-1900 reference baseline.
 
         <div>
           <p className="text-[10px] tracking-[0.18em] text-[#A9D9E8]">
-            IPCC Â· CLIMATE PROJECTIONS
+            IPCC · CLIMATE PROJECTIONS
           </p>
 
           <h2 className="mt-2 text-xl font-semibold text-white">
@@ -162,7 +162,7 @@ Clearly identify the 1850-1900 reference baseline.
                 domain={[0, 6]}
                 stroke="#737B85"
                 tick={{ fontSize: 10, fill: '#A0AAB7' }}
-                tickFormatter={(value) => `${value}Â°`}
+                tickFormatter={(value) => `${value}°`}
                 tickLine={false}
                 axisLine={false}
               />
@@ -176,7 +176,7 @@ Clearly identify the 1850-1900 reference baseline.
                   fontSize: '12px',
                 }}
                 formatter={(value) => [
-                  `${Number(value).toFixed(1)}Â°C`,
+                  `${Number(value).toFixed(1)}°C`,
                   'Central estimate',
                 ]}
                 labelFormatter={(label) => `Scenario: ${label}`}
@@ -192,7 +192,7 @@ Clearly identify the 1850-1900 reference baseline.
         </div>
 
         <p className="mt-2 text-center text-[11px] text-[#929EAE]">
-          Central estimate Â· Â°C above the 1850-1900 baseline
+          Central estimate · °C above the 1850-1900 baseline
         </p>
       </div>
 
@@ -220,12 +220,12 @@ Clearly identify the 1850-1900 reference baseline.
               </div>
 
               <span className="text-sm font-semibold text-[#B9E4F0]">
-                {item.estimate.toFixed(1)}Â°C
+                {item.estimate.toFixed(1)}°C
               </span>
             </div>
 
             <p className="mt-2 text-xs text-[#A0AAB7]">
-              Very likely range: {item.low.toFixed(1)}Â°C - {item.high.toFixed(1)}Â°C
+              Very likely range: {item.low.toFixed(1)}°C - {item.high.toFixed(1)}°C
             </p>
           </div>
         ))}
@@ -263,7 +263,7 @@ Clearly identify the 1850-1900 reference baseline.
         </p>
 
         <p className="mt-2 text-xs leading-5 text-[#A0AAB7]">
-          {PROJECTION_SOURCE.name} Â· {PROJECTION_SOURCE.table}.
+          {PROJECTION_SOURCE.name} · {PROJECTION_SOURCE.table}.
           Temperature changes relative to {PROJECTION_SOURCE.baseline}.
           These are assessed projections, not observed temperatures.
         </p>
