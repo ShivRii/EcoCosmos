@@ -603,7 +603,7 @@ function Dashboard({ onNavigate, studentProfile }) {
                           </p>
 
                           <p className="mt-1 text-[10px] text-[#858D97]">
-                            Baseline: 1951â€“1980
+                            Baseline: 1951-1980
                           </p>
                         </>
                       ) : null}

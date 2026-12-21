@@ -50,14 +50,14 @@ function FutureClimateOutlook({ studentProfile, onExplain }) {
     const scenarioData = chartData
       .map(
         (item) =>
-          `${item.scenario}: central estimate ${item.estimate}Â°C, very likely range ${item.low}â€“${item.high}Â°C`
+          `${item.scenario}: central estimate ${item.estimate}Â°C, very likely range ${item.low}-${item.high}Â°C`
       )
       .join('\n')
 
     const context = `
 DATASET: IPCC Sixth Assessment Report, Working Group I
 SOURCE: Table SPM.1
-REFERENCE BASELINE: 1850â€“1900
+REFERENCE BASELINE: 1850-1900
 UNIT: Degrees Celsius
 DATA TYPE: Assessed global surface temperature projections
 TIME PERIOD: ${selectedPeriod.label}
@@ -76,7 +76,7 @@ These are global projections, not predictions for a specific city or student.
 They are conditional scenarios, not probabilities or guaranteed outcomes.
 Do not describe projections as actual observations.
 Do not invent impacts or numerical data.
-Clearly identify the 1850â€“1900 reference baseline.
+Clearly identify the 1850-1900 reference baseline.
 `
 
     onExplain(context.trim())
@@ -192,7 +192,7 @@ Clearly identify the 1850â€“1900 reference baseline.
         </div>
 
         <p className="mt-2 text-center text-[11px] text-[#929EAE]">
-          Central estimate Â· Â°C above the 1850â€“1900 baseline
+          Central estimate Â· Â°C above the 1850-1900 baseline
         </p>
       </div>
 
@@ -225,7 +225,7 @@ Clearly identify the 1850â€“1900 reference baseline.
             </div>
 
             <p className="mt-2 text-xs text-[#A0AAB7]">
-              Very likely range: {item.low.toFixed(1)}Â°C â€“ {item.high.toFixed(1)}Â°C
+              Very likely range: {item.low.toFixed(1)}Â°C - {item.high.toFixed(1)}Â°C
             </p>
           </div>
         ))}
