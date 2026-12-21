@@ -1,40 +1,32 @@
 
+import { useState, useRef } from 'react'
+import { Radio, ChevronRight, Trophy, UserRound } from 'lucide-react'
+
+import EcoIcon from '../components/icons/EcoIcon'
 import DailyQuiz from '../pages/DailyQuiz'
 import AIChat from '../components/ai/AIChat'
 import Onboarding from '../pages/Onboarding'
 import MyLifetime from '../pages/MyLifetime'
 import Profile from '../pages/Profile'
 import Achievements from '../pages/Achievements'
+import SpaceExplorer from '../pages/SpaceExplorer'
+import Dashboard from '../pages/Dashboard'
+import EarthExplorer from '../pages/EarthExplorer'
+
 import {
   getStudentProfile,
   saveStudentProfile,
 } from '../utils/studentProfile'
-import SpaceExplorer from '../pages/SpaceExplorer'
-import { useState, useRef } from 'react'
-import Dashboard from '../pages/Dashboard'
-import EarthExplorer from '../pages/EarthExplorer'
-import {
-  LayoutDashboard,
-  Earth,
-  Orbit,
-  Sparkles,
-  Radio,
-  ChevronRight,
-  CalendarDays,
-  Trophy,
-  UserRound,
-  ClipboardList,
-} from 'lucide-react'
 
 const navigation = [
-  { name: 'Overview', icon: LayoutDashboard },
-  { name: 'Earth Explorer', icon: Earth },
-  { name: 'Space Explorer', icon: Orbit },
-  { name: 'Daily Quiz', icon: ClipboardList },
-  { name: 'AI Science Explainer', icon: Sparkles },
-  { name: 'My Lifetime', icon: CalendarDays },
-  { name: 'Achievements', icon: Trophy },
-  { name: 'Profile', icon: UserRound },
+  { name: 'Overview', icon: 'overview' },
+  { name: 'Earth Explorer', icon: 'earth' },
+  { name: 'Space Explorer', icon: 'space' },
+  { name: 'Daily Quiz', icon: 'quiz' },
+  { name: 'AI Science Explainer', icon: 'ai' },
+  { name: 'My Lifetime', icon: 'lifetime' },
+  { name: 'Achievements', icon: 'achievements' },
+  { name: 'Profile', icon: 'profile' },
 ]
 
 const pageBackgrounds = {
@@ -51,18 +43,6 @@ const pageBackgrounds = {
 function MainLayout() {
   const preserveScrollRef = useRef(false)
 
-function navigateToPage(page, section) {
-  const preserveScroll = preserveScrollRef.current
-  preserveScrollRef.current = false
-
-  if (section) setEarthSection(section)
-
-  setActivePage(page)
-
-  if (!preserveScroll) {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-}
   const [activePage, setActivePage] = useState('Overview')
   const [earthSection, setEarthSection] = useState('aqi')
   const [scienceContext, setScienceContext] = useState('')
@@ -71,15 +51,28 @@ function navigateToPage(page, section) {
     () => getStudentProfile()
   )
 
+  function navigateToPage(page, section) {
+    const preserveScroll = preserveScrollRef.current
+    preserveScrollRef.current = false
+
+    if (section) setEarthSection(section)
+
+    setActivePage(page)
+
+    if (!preserveScroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   function handleProfileSave(profile) {
     const savedProfile = saveStudentProfile(profile)
     setStudentProfile(savedProfile)
   }
 
   function handleExplainWithAI(context) {
-  setScienceContext(context)
-  navigateToPage('AI Science Explainer')
-}
+    setScienceContext(context)
+    navigateToPage('AI Science Explainer')
+  }
 
   function renderPage() {
     switch (activePage) {
@@ -101,7 +94,7 @@ function navigateToPage(page, section) {
           <MyLifetime
             studentProfile={studentProfile}
             onExplain={handleExplainWithAI}
-           onNavigate={(page) => navigateToPage(page)}
+            onNavigate={(page) => navigateToPage(page)}
           />
         )
 
@@ -126,21 +119,20 @@ function navigateToPage(page, section) {
         )
 
       case 'AI Science Explainer':
-  return (
-    <AIChat
-      studentProfile={studentProfile}
-      scienceContext={scienceContext}
-    />
-  )
-          
+        return (
+          <AIChat
+            studentProfile={studentProfile}
+            scienceContext={scienceContext}
+          />
+        )
 
       default:
         return (
           <Dashboard
             onNavigate={(page, section) => {
-  preserveScrollRef.current = true
-  navigateToPage(page, section)
-}}
+              preserveScrollRef.current = true
+              navigateToPage(page, section)
+            }}
             studentProfile={studentProfile}
           />
         )
@@ -206,7 +198,7 @@ function navigateToPage(page, section) {
         <div className="px-2">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] shadow-[0_0_24px_rgba(113,190,224,0.08)]">
-              <Orbit size={23} className="text-[#A9D9E8]" strokeWidth={1.6} />
+              <EcoIcon name="logo" size={34} />
             </div>
 
             <div>
@@ -232,14 +224,12 @@ function navigateToPage(page, section) {
 
           <nav className="space-y-1.5">
             {navigation.map((item) => {
-              const Icon = item.icon
               const isActive = activePage === item.name
 
               return (
                 <button
                   key={item.name}
                   onClick={() => navigateToPage(item.name)}
-                
                   aria-current={isActive ? 'page' : undefined}
                   className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl border px-3 py-3 text-left text-[13px] transition-all duration-200 ${
                     isActive
@@ -251,14 +241,10 @@ function navigateToPage(page, section) {
                     <span className="absolute bottom-2 left-0 top-2 w-[2px] rounded-full bg-[#A9D9E8] shadow-[0_0_10px_rgba(169,217,232,0.8)]" />
                   )}
 
-                  <Icon
-                    size={18}
-                    strokeWidth={1.7}
-                    className={`shrink-0 transition-colors ${
-                      isActive
-                        ? 'text-[#A9D9E8]'
-                        : 'text-[#8794A4] group-hover:text-[#A9D9E8]'
-                    }`}
+                  <EcoIcon
+                    name={item.icon}
+                    size={27}
+                    className="transition-transform duration-200 group-hover:scale-110"
                   />
 
                   <span className="min-w-0 flex-1">
@@ -300,7 +286,7 @@ function navigateToPage(page, section) {
         {/* Mobile Navigation */}
         <div className="mb-6 rounded-2xl border border-white/[0.08] bg-[#111925]/75 p-3 backdrop-blur-xl md:hidden">
           <div className="mb-3 flex items-center gap-2 px-1">
-            <Orbit size={21} className="text-[#A9D9E8]" />
+            <EcoIcon name="logo" size={30} />
             <span className="text-lg font-semibold">
               Eco<span className="text-[#A9D9E8]">Cosmos</span>
             </span>
@@ -308,7 +294,6 @@ function navigateToPage(page, section) {
 
           <nav className="flex gap-2 overflow-x-auto pb-1">
             {navigation.map((item) => {
-              const Icon = item.icon
               const isActive = activePage === item.name
 
               return (
@@ -322,10 +307,7 @@ function navigateToPage(page, section) {
                       : 'border-white/[0.06] bg-white/[0.025] text-[#929EAE]'
                   }`}
                 >
-                  <Icon
-                    size={15}
-                    className={isActive ? 'text-[#A9D9E8]' : ''}
-                  />
+                  <EcoIcon name={item.icon} size={25} />
                   {item.name}
                 </button>
               )
@@ -404,7 +386,7 @@ function navigateToPage(page, section) {
                 </div>
               )}
 
-              {/* EARTH EXPLORER — Ocean and data rings */}
+              {/* EARTH EXPLORER */}
               {activePage === 'Earth Explorer' && (
                 <div className="relative flex h-32 w-36 items-center justify-center">
                   <div className="absolute bottom-3 h-12 w-36 rounded-full bg-emerald-400/15 blur-xl" />
@@ -429,10 +411,10 @@ function navigateToPage(page, section) {
                 </div>
               )}
 
-              {/* DAILY QUIZ — Scientific atom */}
+              {/* DAILY QUIZ */}
               {activePage === 'Daily Quiz' && (
                 <div className="relative flex h-32 w-36 items-center justify-center">
-                  <div className="absolute h-16 w-32 rotate-0 rounded-[50%] border border-amber-200/40" />
+                  <div className="absolute h-16 w-32 rounded-[50%] border border-amber-200/40" />
                   <div className="absolute h-16 w-32 rotate-60 rounded-[50%] border border-amber-200/35" />
                   <div className="absolute h-16 w-32 -rotate-60 rounded-[50%] border border-amber-200/35" />
                   <div className="h-5 w-5 rounded-full bg-amber-200 shadow-[0_0_25px_8px_rgba(251,191,36,0.25)]" />
@@ -441,7 +423,7 @@ function navigateToPage(page, section) {
                 </div>
               )}
 
-              {/* AI EXPLAINER — Neural network */}
+              {/* AI EXPLAINER */}
               {activePage === 'AI Science Explainer' && (
                 <div className="relative flex h-32 w-40 items-center justify-center">
                   <div className="absolute h-28 w-28 rounded-full border border-cyan-200/20" />
@@ -455,7 +437,7 @@ function navigateToPage(page, section) {
                 </div>
               )}
 
-              {/* MY LIFETIME — Mountain timeline */}
+              {/* MY LIFETIME */}
               {activePage === 'My Lifetime' && (
                 <div className="relative h-32 w-40 overflow-hidden">
                   <div className="absolute bottom-0 h-16 w-full bg-gradient-to-t from-indigo-500/20 to-transparent" />
@@ -468,7 +450,7 @@ function navigateToPage(page, section) {
                 </div>
               )}
 
-              {/* ACHIEVEMENTS — Aurora and trophy */}
+              {/* ACHIEVEMENTS */}
               {activePage === 'Achievements' && (
                 <div className="relative flex h-32 w-40 items-center justify-center">
                   <div className="absolute bottom-1 h-16 w-40 rounded-full bg-teal-300/20 blur-2xl" />
@@ -484,7 +466,7 @@ function navigateToPage(page, section) {
                 </div>
               )}
 
-              {/* PROFILE — Personal identity */}
+              {/* PROFILE */}
               {activePage === 'Profile' && (
                 <div className="relative flex h-32 w-36 items-center justify-center">
                   <div className="absolute h-28 w-28 rounded-full border border-sky-200/25" />

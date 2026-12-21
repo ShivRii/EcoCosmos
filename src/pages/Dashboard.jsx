@@ -8,11 +8,11 @@ import { generateLearningPlan } from '../services/api/learningPlan'
 import { useEffect, useMemo, useState } from 'react'
 import AIChat from '../components/ai/AIChat'
 import NasaEarthView from '../components/dashboard/NasaEarthView'
+import EcoIcon from '../components/icons/EcoIcon'
 import {
-  Activity,
-  Thermometer,
-  Orbit,
   ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import {
   fetchAirQuality,
@@ -24,19 +24,19 @@ const dataModules = [
   {
     title: 'Air Quality',
     subtitle: 'Explore atmospheric conditions',
-    icon: Activity,
+    icon: 'airQuality',
     page: 'Earth Explorer',
   },
   {
     title: 'Global Temperature',
     subtitle: 'Explore NASA climate records',
-    icon: Thermometer,
+    icon: 'temperature',
     page: 'Earth Explorer',
   },
   {
     title: 'Space Intelligence',
     subtitle: 'Discover space observations',
-    icon: Orbit,
+    icon: 'asteroid',
     page: 'Space Explorer',
   },
 ]
@@ -153,12 +153,12 @@ const learningInsights = {
   9: {
     title: 'Understanding the greenhouse effect',
     description:
-      'Greenhouse gases absorb and re-emit infrared radiation, influencing Earth’s energy balance.',
+      'Greenhouse gases absorb and re-emit infrared radiation, influencing Earth\'s energy balance.',
     activity:
       'Explore the relationship between greenhouse gases and temperature.',
   },
   11: {
-    title: 'Earth’s energy balance',
+    title: "Earth's energy balance",
     description:
       'Climate change involves changes in radiative forcing, energy absorption and outgoing longwave radiation.',
     activity: 'Investigate temperature anomalies and climate trends.',
@@ -191,6 +191,7 @@ function Dashboard({ onNavigate, studentProfile }) {
   const [learningPlan, setLearningPlan] = useState(null)
   const [learningPlanLoading, setLearningPlanLoading] = useState(true)
   const [learningPlanError, setLearningPlanError] = useState('')
+  const [learningCardOpen, setLearningCardOpen] = useState(false)
 
   const displayPlan =
     learningPlan ||
@@ -338,7 +339,7 @@ function Dashboard({ onNavigate, studentProfile }) {
   ])
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Welcome */}
       <section>
         <p className="text-[10px] font-medium tracking-[0.2em] text-[#A9D9E8]">
@@ -356,113 +357,136 @@ function Dashboard({ onNavigate, studentProfile }) {
         </p>
       </section>
 
-      {/* Personalised Daily Learning Plan */}
-      <section className="cosmos-glass cosmos-glass-hover rounded-2xl p-5 md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Collapsible Daily Science Discovery */}
+      <section className="cosmos-glass cosmos-glass-hover rounded-2xl p-4 md:p-5">
+        <button
+          type="button"
+          onClick={() => setLearningCardOpen((open) => !open)}
+          aria-expanded={learningCardOpen}
+          className="flex w-full items-center justify-between gap-3 text-left"
+        >
           <div>
             <p className="text-[9px] font-medium tracking-[0.15em] text-[#A9D9E8]">
-              YOUR LEARNING TRACK · CLASS {classLevel}
+              YOUR LEARNING TRACK Â· CLASS {classLevel}
             </p>
 
-            <h2 className="mt-2 text-xl font-semibold">
-              Your Daily Science Journey
+            <h2 className="mt-1.5 text-xl font-semibold tracking-tight">
+              Your Daily Science Discovery
             </h2>
           </div>
 
-          <span className="rounded-full border border-white/[0.10] bg-white/[0.03] px-3 py-1 text-[10px] text-[#A9D9E8]">
-            {learningProfile.level}
-          </span>
-        </div>
+          <span className="flex shrink-0 items-center gap-2">
+            <span className="rounded-full border border-white/[0.10] bg-white/[0.03] px-3 py-1 text-[10px] text-[#A9D9E8]">
+              {learningProfile.level}
+            </span>
 
-        {/* Daily Discovery */}
-        <div className="mt-6 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.055] p-4 transition-colors hover:border-[#A9D9E8]/30">
-          <p className="text-[10px] font-medium tracking-[0.18em] text-[#A9D9E8]">
-            DAILY DISCOVERY
-          </p>
-
-          <h3 className="mt-3 text-lg font-semibold">
-            {displayPlan.discovery.title}
-          </h3>
-
-          <p className="mt-2 text-sm leading-6 text-[#A5ADB7]">
-            {displayPlan.discovery.description}
-          </p>
-
-          <p className="mt-3 text-[10px] text-[#858D97]">
-            {displayPlan.discovery.topic}
-          </p>
-        </div>
-
-        {/* Recommended Topics */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">
-              Recommended for You
-            </h3>
-
-            {learningPlanLoading && (
-              <span className="text-[10px] text-[#858D97]">
-                Preparing your plan...
-              </span>
+            {learningCardOpen ? (
+              <ChevronUp size={20} className="text-[#A9D9E8]" />
+            ) : (
+              <ChevronDown size={20} className="text-[#A9D9E8]" />
             )}
-          </div>
+          </span>
+        </button>
 
-          <div className="mt-3 grid gap-3 md:grid-cols-3">
-            {displayPlan.recommendations.map((item, index) => (
-              <div
-                key={item.topic}
-                className="cosmos-glass cosmos-glass-hover rounded-xl p-4"
-              >
-                <p className="text-[10px] font-medium text-[#A9D9E8]">
-                  TOPIC 0{index + 1}
-                </p>
+        {learningCardOpen && (
+          <div className="mt-4">
+            {/* Daily Discovery */}
+            <div className="rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.055] p-3 sm:p-4">
+              <p className="text-[9px] font-medium tracking-[0.18em] text-[#A9D9E8]">
+                DAILY DISCOVERY
+              </p>
 
-                <h4 className="mt-2 text-sm font-medium">
-                  {item.topic}
-                </h4>
+              <h3 className="mt-1.5 text-lg font-semibold">
+                {displayPlan.discovery.title}
+              </h3>
 
-                <p className="mt-2 text-xs leading-5 text-[#858D97]">
-                  {item.reason}
+              <p className="mt-1.5 text-sm leading-6 text-[#A5ADB7]">
+                {displayPlan.discovery.description}
+              </p>
+
+              <p className="mt-2 text-xs text-[#858D97]">
+                {displayPlan.discovery.topic}
+              </p>
+            </div>
+
+            {/* Recommended Topics */}
+            <div className="mt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-semibold">
+                  Recommended for You
+                </h3>
+
+                {learningPlanLoading && (
+                  <span className="text-xs text-[#858D97]">
+                    Preparing your plan...
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {displayPlan.recommendations.map((item, index) => (
+                  <div
+                    key={item.topic}
+                    className="cosmos-glass cosmos-glass-hover rounded-xl p-3"
+                  >
+                    <p className="text-[9px] font-medium text-[#A9D9E8]">
+                      TOPIC 0{index + 1}
+                    </p>
+
+                    <h4 className="mt-1.5 text-sm font-semibold">
+                      {item.topic}
+                    </h4>
+
+                    <p className="mt-1.5 text-xs leading-5 text-[#858D97]">
+                      {item.reason}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Learning Activity */}
+            <div className="mt-4 flex flex-col gap-1 border-t border-white/[0.08] pt-3 sm:flex-row sm:items-start sm:gap-4">
+              <p className="shrink-0 text-[9px] font-medium tracking-[0.15em] text-[#A9D9E8]">
+                TRY THIS ACTIVITY
+              </p>
+
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold">
+                  {displayPlan.activity.title}
+                </h3>
+
+                <p className="mt-1 text-xs leading-5 text-[#858D97]">
+                  {displayPlan.activity.instructions}
                 </p>
               </div>
-            ))}
+            </div>
+
+            {learningPlanError && (
+              <p className="mt-3 text-[10px] text-[#858D97]">
+                AI plan unavailable. Showing your class-adaptive learning suggestions.
+              </p>
+            )}
           </div>
-        </div>
-
-        {/* Learning Activity */}
-        <div className="mt-5 border-t border-white/[0.08] pt-4">
-          <p className="text-[10px] font-medium tracking-[0.18em] text-[#A9D9E8]">
-            TRY THIS ACTIVITY
-          </p>
-
-          <h3 className="mt-2 text-sm font-semibold">
-            {displayPlan.activity.title}
-          </h3>
-
-          <p className="mt-2 text-xs leading-5 text-[#858D97]">
-            {displayPlan.activity.instructions}
-          </p>
-        </div>
-
-        {learningPlanError && (
-          <p className="mt-4 text-[10px] text-[#858D97]">
-            AI plan unavailable. Showing your class-adaptive learning suggestions.
-          </p>
         )}
       </section>
 
       {/* Main Dashboard */}
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         {/* Main Content */}
         <div className="min-w-0 space-y-6">
           <section>
-            <div className="mb-4">
-              <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
-                EARTH IN FOCUS
-              </p>
+            <div className="mb-3">
+              <div className="flex items-center gap-2">
+                <EcoIcon name="earth" size={27} />
 
-              <h2 className="mt-2 text-lg font-semibold">
-                Earth — Our Living Planet
+                <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
+                  EARTH IN FOCUS
+                </p>
+              </div>
+
+              <h2 className="mt-1.5 text-lg font-semibold">
+                Earth Our Living Planet
               </h2>
             </div>
 
@@ -471,122 +495,122 @@ function Dashboard({ onNavigate, studentProfile }) {
 
           {/* Data Modules */}
           <section>
-            <div className="mb-4">
-              <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
-                SCIENTIFIC EXPLORATION
-              </p>
+            <div className="mb-3">
+              <div className="flex items-center gap-2">
+                <EcoIcon name="overview" size={27} />
 
-              <h2 className="mt-2 text-lg font-semibold">
+                <p className="text-[10px] tracking-[0.2em] text-[#A9D9E8]">
+                  SCIENTIFIC EXPLORATION
+                </p>
+              </div>
+
+              <h2 className="mt-1.5 text-lg font-semibold">
                 Explore Data
               </h2>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              {dataModules.map((module) => {
-                const Icon = module.icon
-
-                return (
-                  <div
-                    key={module.title}
-                    className="cosmos-glass cosmos-glass-hover rounded-2xl p-5"
-                  >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.07]">
-                      <Icon size={19} className="text-[#A9D9E8]" />
-                    </div>
-
-                    <button
-                      onClick={() =>
-                        onNavigate(
-                          module.page,
-                          module.title === 'Air Quality'
-                            ? 'aqi'
-                            : module.title === 'Global Temperature'
-                              ? 'temperature'
-                              : undefined
-                        )
-                      }
-                      className="mt-4 flex items-center gap-1 text-xs font-medium text-[#A9D9E8] hover:text-white"
-                    >
-                      Explore
-                      <ArrowUpRight size={14} />
-                    </button>
-
-                    <p className="mt-2 text-xs leading-5 text-[#858D97]">
-                      {module.subtitle}
-                    </p>
-
-                    {/* AQI Data */}
-                    {module.title === 'Air Quality' && (
-                      <div className="mt-4 border-t border-white/[0.08] pt-3">
-                        {aqiLoading ? (
-                          <p className="text-xs text-[#858D97]">
-                            Loading live data...
-                          </p>
-                        ) : aqiError ? (
-                          <p className="text-xs text-red-400">
-                            {aqiError}
-                          </p>
-                        ) : (
-                          <>
-                            <p className="text-2xl font-semibold">
-                              {aqi.value}
-                              <span className="ml-2 text-xs font-normal text-[#858D97]">
-                                US AQI
-                              </span>
-                            </p>
-
-                            <p className="mt-1 text-xs text-[#A9D9E8]">
-                              {aqi.category}
-                            </p>
-
-                            <p className="mt-2 text-[10px] text-[#858D97]">
-                              {DEFAULT_LOCATION.name}, {DEFAULT_LOCATION.country}
-                            </p>
-
-                            <p className="mt-1 text-[10px] text-[#858D97]">
-                              Updated: {aqi.time}
-                            </p>
-                          </>
-                        )}
-                      </div>
-                    )}
-
-                    {/* NASA Temperature Data */}
-                    {module.title === 'Global Temperature' && (
-                      <div className="mt-4 border-t border-white/[0.08] pt-3">
-                        {temperatureLoading ? (
-                          <p className="text-xs text-[#858D97]">
-                            Loading NASA data...
-                          </p>
-                        ) : temperatureError ? (
-                          <p className="text-xs text-red-400">
-                            {temperatureError}
-                          </p>
-                        ) : temperature ? (
-                          <>
-                            <p className="text-2xl font-semibold">
-                              {temperature.anomaly > 0 ? '+' : ''}
-                              {temperature.anomaly.toFixed(2)}°C
-                            </p>
-
-                            <p className="mt-1 text-xs text-[#A9D9E8]">
-                              Global temperature anomaly
-                            </p>
-
-                            <p className="mt-2 text-[10px] text-[#858D97]">
-                              Year: {temperature.year}
-                            </p>
-
-                            <p className="mt-1 text-[10px] text-[#858D97]">
-                              Baseline: 1951–1980
-                            </p>
-                          </>
-                        ) : null}
-                      </div>
-                    )}
+              {dataModules.map((module) => (
+                <div
+                  key={module.title}
+                  className="cosmos-glass cosmos-glass-hover rounded-2xl p-4"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.07]">
+                    <EcoIcon name={module.icon} size={19} />
                   </div>
-                )
-              })}
+
+                  <button
+                    onClick={() =>
+                      onNavigate(
+                        module.page,
+                        module.title === 'Air Quality'
+                          ? 'aqi'
+                          : module.title === 'Global Temperature'
+                            ? 'temperature'
+                            : undefined
+                      )
+                    }
+                    className="mt-3 flex items-center gap-1 text-xs font-medium text-[#A9D9E8] hover:text-white"
+                  >
+                    Explore
+                    <ArrowUpRight size={14} />
+                  </button>
+
+                  <p className="mt-2 text-xs leading-5 text-[#858D97]">
+                    {module.subtitle}
+                  </p>
+
+                  {/* AQI Data */}
+                  {module.title === 'Air Quality' && (
+                    <div className="mt-3 border-t border-white/[0.08] pt-3">
+                      {aqiLoading ? (
+                        <p className="text-xs text-[#858D97]">
+                          Loading live data...
+                        </p>
+                      ) : aqiError ? (
+                        <p className="text-xs text-red-400">
+                          {aqiError}
+                        </p>
+                      ) : (
+                        <>
+                          <p className="text-2xl font-semibold">
+                            {aqi.value}
+                            <span className="ml-2 text-xs font-normal text-[#858D97]">
+                              US AQI
+                            </span>
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#A9D9E8]">
+                            {aqi.category}
+                          </p>
+
+                          <p className="mt-2 text-[10px] text-[#858D97]">
+                            {DEFAULT_LOCATION.name}, {DEFAULT_LOCATION.country}
+                          </p>
+
+                          <p className="mt-1 text-[10px] text-[#858D97]">
+                            Updated: {aqi.time}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {/* NASA Temperature Data */}
+                  {module.title === 'Global Temperature' && (
+                    <div className="mt-3 border-t border-white/[0.08] pt-3">
+                      {temperatureLoading ? (
+                        <p className="text-xs text-[#858D97]">
+                          Loading NASA data...
+                        </p>
+                      ) : temperatureError ? (
+                        <p className="text-xs text-red-400">
+                          {temperatureError}
+                        </p>
+                      ) : temperature ? (
+                        <>
+                          <p className="text-2xl font-semibold">
+                            {temperature.anomaly > 0 ? '+' : ''}
+                            {temperature.anomaly.toFixed(2)}Â°C
+                          </p>
+
+                          <p className="mt-1 text-xs text-[#A9D9E8]">
+                            Global temperature anomaly
+                          </p>
+
+                          <p className="mt-2 text-[10px] text-[#858D97]">
+                            Year: {temperature.year}
+                          </p>
+
+                          <p className="mt-1 text-[10px] text-[#858D97]">
+                            Baseline: 1951â€“1980
+                          </p>
+                        </>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
 
             <p className="mt-3 text-[10px] leading-5 text-[#858D97]">

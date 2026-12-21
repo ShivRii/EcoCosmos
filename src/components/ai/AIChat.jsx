@@ -2,16 +2,10 @@
 import { useState, useEffect, useRef } from 'react'
 import {
   Send,
-  Sparkles,
   LoaderCircle,
   Maximize2,
-  Atom,
-  BookOpen,
-  Clock3,
-  Globe2,
-  Orbit,
-  MessageSquareText,
 } from 'lucide-react'
+import EcoIcon from '../icons/EcoIcon'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -26,18 +20,19 @@ function AIChat({
   scienceContext = '',
 }) {
   const [messages, setMessages] = useState([])
-const [question, setQuestion] = useState(scienceContext || '')
-const questionInputRef = useRef(null)
+  const [question, setQuestion] = useState(scienceContext || '')
+  const questionInputRef = useRef(null)
 
-useEffect(() => {
-  if (!scienceContext) return
+  useEffect(() => {
+    if (!scienceContext) return
 
-  questionInputRef.current?.focus({ preventScroll: true })
-  questionInputRef.current?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'center',
-  })
-}, [scienceContext])
+    questionInputRef.current?.focus({ preventScroll: true })
+    questionInputRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    })
+  }, [scienceContext])
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -197,8 +192,8 @@ useEffect(() => {
       <form onSubmit={handleSubmit} className="w-full">
         <div className="flex items-end gap-2 rounded-xl border border-white/[0.12] bg-[#0B1420]/90 p-2 shadow-inner">
           <textarea
-  ref={questionInputRef}
-  value={question}
+            ref={questionInputRef}
+            value={question}
             onChange={(event) => setQuestion(event.target.value)}
             onKeyDown={(event) => {
               if (
@@ -238,14 +233,14 @@ useEffect(() => {
     )
   }
 
-  // Dashboard compact mode — retain the existing assistant experience.
+  // Dashboard compact mode
   if (compact) {
     return (
       <section className="cosmos-glass flex h-[520px] min-h-0 flex-col overflow-hidden rounded-2xl">
         <div className="flex items-center justify-between border-b border-white/[0.08] p-4">
           <div className="flex items-center gap-3">
             <div className="rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.08] p-2">
-              <Sparkles size={19} className="text-[#A9D9E8]" />
+              <EcoIcon name="ai" size={29} />
             </div>
             <div>
               <h2 className="text-base font-semibold text-white">EcoCosmos AI</h2>
@@ -271,7 +266,9 @@ useEffect(() => {
           {messages.length === 0 ? (
             <div className="flex min-h-full flex-col justify-center">
               <div className="mx-auto max-w-sm text-center">
-                <Sparkles size={32} className="mx-auto text-[#A9D9E8]" />
+                <div className="flex justify-center">
+                  <EcoIcon name="ai" size={54} />
+                </div>
                 <h3 className="mt-4 text-lg font-semibold text-white">
                   Curious about science?
                 </h3>
@@ -303,7 +300,10 @@ useEffect(() => {
           )}
 
           {error && (
-            <p role="alert" className="rounded-xl border border-red-400/10 bg-red-400/[0.08] p-3 text-sm text-red-300">
+            <p
+              role="alert"
+              className="rounded-xl border border-red-400/10 bg-red-400/[0.08] p-3 text-sm text-red-300"
+            >
               {error}
             </p>
           )}
@@ -330,9 +330,13 @@ useEffect(() => {
 
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-[10px] font-semibold tracking-[0.22em] text-[#A9D9E8]">
-              INTELLIGENT SCIENCE LEARNING
-            </p>
+            <div className="flex items-center gap-3">
+              <EcoIcon name="ai" size={45} />
+              <p className="text-[10px] font-semibold tracking-[0.22em] text-[#A9D9E8]">
+                INTELLIGENT SCIENCE LEARNING
+              </p>
+            </div>
+
             <h1 className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
               AI Science Explainer
             </h1>
@@ -342,7 +346,7 @@ useEffect(() => {
           </div>
 
           <div className="flex items-center gap-2 rounded-xl border border-cyan-200/15 bg-cyan-200/[0.06] px-4 py-3">
-            <Sparkles size={18} className="text-[#A9D9E8]" />
+            <EcoIcon name="ai" size={18} />
             <div>
               <p className="text-xs font-semibold text-white">Learning mode</p>
               <p className="mt-0.5 text-[10px] text-[#A9D9E8]">
@@ -360,8 +364,8 @@ useEffect(() => {
         <div className="cosmos-glass flex h-[min(680px,calc(100dvh-180px))] min-h-[480px] min-w-0 flex-col overflow-hidden rounded-2xl">
           <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl border border-cyan-200/20 bg-cyan-200/[0.08] p-2.5">
-                <MessageSquareText size={19} className="text-[#A9D9E8]" />
+              <div className="rounded-xl border border-cyan-200/20 bg-cyan-200/[0.08] p-2">
+                <EcoIcon name="ai" size={30} />
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-white">Science conversation</h2>
@@ -380,8 +384,8 @@ useEffect(() => {
             {messages.length === 0 ? (
               <div className="flex min-h-[430px] flex-col justify-center">
                 <div className="mx-auto max-w-md text-center">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-200/[0.07] shadow-[0_0_35px_rgba(103,232,249,0.10)]">
-                    <Sparkles size={30} className="text-[#A9D9E8]" />
+                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-cyan-200/20 bg-cyan-200/[0.07] shadow-[0_0_35px_rgba(103,232,249,0.10)]">
+                    <EcoIcon name="ai" size={58} />
                   </div>
                   <h3 className="mt-5 text-xl font-semibold text-white">
                     Where shall we explore?
@@ -393,7 +397,7 @@ useEffect(() => {
 
                 <div className="mt-8 grid gap-3 sm:grid-cols-2">
                   {suggestions.map((suggestion, index) => {
-                    const TopicIcon = [Globe2, Orbit, Atom, BookOpen][index]
+                    const topicIcons = ['earth', 'space', 'ai', 'overview']
 
                     return (
                       <button
@@ -403,7 +407,7 @@ useEffect(() => {
                         className="group flex min-h-[76px] items-center gap-3 rounded-xl border border-white/[0.09] bg-white/[0.025] p-4 text-left transition hover:border-cyan-200/25 hover:bg-cyan-200/[0.045]"
                       >
                         <span className="rounded-lg border border-cyan-200/15 bg-cyan-200/[0.06] p-2 text-[#A9D9E8]">
-                          <TopicIcon size={17} />
+                          <EcoIcon name={topicIcons[index]} size={22} />
                         </span>
                         <span className="text-xs leading-5 text-[#C5CCD5] group-hover:text-white">
                           {suggestion}
@@ -425,7 +429,10 @@ useEffect(() => {
             )}
 
             {error && (
-              <p role="alert" className="rounded-xl border border-red-400/10 bg-red-400/[0.08] p-3 text-sm leading-6 text-red-300">
+              <p
+                role="alert"
+                className="rounded-xl border border-red-400/10 bg-red-400/[0.08] p-3 text-sm leading-6 text-red-300"
+              >
                 {error}
               </p>
             )}
@@ -438,11 +445,12 @@ useEffect(() => {
 
         {/* Right: Science context and topic explorer */}
         <aside className="hidden min-w-0 flex-col gap-5 md:flex">
+
           {/* Learning profile */}
           <div className="cosmos-glass rounded-2xl p-5">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl border border-cyan-200/20 bg-cyan-200/[0.07] p-2.5">
-                <BookOpen size={18} className="text-[#A9D9E8]" />
+              <div className="rounded-xl border border-cyan-200/20 bg-cyan-200/[0.07] p-2">
+                <EcoIcon name="overview" size={30} />
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-white">Learning profile</h3>
@@ -468,8 +476,8 @@ useEffect(() => {
           {/* Scientific context */}
           <div className="cosmos-glass rounded-2xl p-5">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl border border-blue-200/20 bg-blue-200/[0.07] p-2.5">
-                <Atom size={18} className="text-blue-200" />
+              <div className="rounded-xl border border-blue-200/20 bg-blue-200/[0.07] p-2">
+                <EcoIcon name="earth" size={30} />
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-white">Scientific context</h3>
@@ -495,8 +503,8 @@ useEffect(() => {
           {/* Topic explorer */}
           <div className="cosmos-glass rounded-2xl p-5">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl border border-violet-200/20 bg-violet-200/[0.07] p-2.5">
-                <Orbit size={18} className="text-violet-200" />
+              <div className="rounded-xl border border-violet-200/20 bg-violet-200/[0.07] p-2">
+                <EcoIcon name="space" size={30} />
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-white">Explore topics</h3>
@@ -527,11 +535,11 @@ useEffect(() => {
             </div>
           </div>
 
-          {/* Recent questions from this session */}
+          {/* Recent questions */}
           <div className="cosmos-glass hidden rounded-2xl p-5 md:block">
             <div className="flex items-center gap-3">
               <div className="rounded-xl border border-amber-200/20 bg-amber-200/[0.07] p-2.5">
-                <Clock3 size={18} className="text-amber-200" />
+                <EcoIcon name="lifetime" size={18} />
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-white">Recent questions</h3>

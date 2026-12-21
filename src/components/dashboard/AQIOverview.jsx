@@ -1,17 +1,15 @@
-
 import { useEffect, useState } from 'react'
 import {
   fetchAirQuality,
   DEFAULT_LOCATION,
 } from '../../services/api/airQuality'
 import { searchCities } from '../../services/api/geocoding'
+import EcoIcon from '../icons/EcoIcon'
 import {
-  Wind,
   RefreshCw,
   Search,
-  MapPin,
-  Activity,
-  Globe2,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 
 function AQIOverview() {
@@ -23,8 +21,8 @@ function AQIOverview() {
   const [searchResults, setSearchResults] = useState([])
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState('')
+  const [detailsOpen, setDetailsOpen] = useState(false)
 
-  // Manual refresh
   async function loadAirQuality() {
     try {
       setLoading(true)
@@ -43,37 +41,36 @@ function AQIOverview() {
     }
   }
 
-  // Initial loading and location changes
   useEffect(() => {
     let isActive = true
 
-    fetchAirQuality({
-      latitude: location.latitude,
-      longitude: location.longitude,
-    })
-      .then((data) => {
-        if (isActive) {
-          setAirQuality(data)
-          setError('')
-        }
-      })
-      .catch((err) => {
+    async function load() {
+      try {
+        setLoading(true)
+        setError('')
+
+        const data = await fetchAirQuality({
+          latitude: location.latitude,
+          longitude: location.longitude,
+        })
+
+        if (isActive) setAirQuality(data)
+      } catch (err) {
         if (isActive) {
           setError(err.message || 'Unable to load air quality data.')
         }
-      })
-      .finally(() => {
-        if (isActive) {
-          setLoading(false)
-        }
-      })
+      } finally {
+        if (isActive) setLoading(false)
+      }
+    }
+
+    load()
 
     return () => {
       isActive = false
     }
   }, [location])
 
-  // City search
   async function handleCitySearch() {
     if (searchQuery.trim().length < 2) {
       setSearchError('Enter at least 2 characters.')
@@ -99,7 +96,6 @@ function AQIOverview() {
     }
   }
 
-  // Select city
   function handleCitySelect(city) {
     setLocation({
       name: city.name,
@@ -111,10 +107,12 @@ function AQIOverview() {
     setSearchQuery('')
     setSearchResults([])
     setSearchError('')
+    setDetailsOpen(false)
   }
 
   const current = airQuality?.current
   const units = airQuality?.current_units
+  const aqiValue = current?.us_aqi
 
   const getAQIStatus = (value) => {
     if (value == null) return 'Unavailable'
@@ -153,15 +151,22 @@ function AQIOverview() {
     { name: 'Ozone', key: 'ozone', description: 'O₃' },
   ]
 
-  const aqiValue = current?.us_aqi
+  const aqiLegend = [
+    { color: 'bg-green-400', label: 'Good', range: '0–50' },
+    { color: 'bg-yellow-400', label: 'Moderate', range: '51–100' },
+    { color: 'bg-orange-400', label: 'Sensitive', range: '101–150' },
+    { color: 'bg-red-500', label: 'Unhealthy', range: '151–200' },
+    { color: 'bg-purple-500', label: 'Very Unhealthy', range: '201–300' },
+    { color: 'bg-rose-600', label: 'Hazardous', range: '301–500' },
+  ]
 
   return (
-    <section className="cosmos-glass overflow-hidden rounded-3xl p-5 md:p-7">
+    <section className="cosmos-glass overflow-hidden rounded-3xl p-4 sm:p-5 md:p-7">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-[#A9D9E8]">
-            <Wind size={18} />
+            <EcoIcon name="airQuality" size={18} />
             <span className="text-[10px] font-semibold tracking-[0.2em]">
               EARTH MONITORING · AIR QUALITY
             </span>
@@ -172,7 +177,7 @@ function AQIOverview() {
           </h2>
 
           <div className="mt-3 flex items-center gap-2 text-sm text-[#B5DCE6]">
-            <MapPin size={14} />
+            <EcoIcon name="map" size={14} />
             <span>{location.name}, {location.country}</span>
           </div>
 
@@ -193,7 +198,7 @@ function AQIOverview() {
       </div>
 
       {/* City Search */}
-      <div className="mt-7">
+      <div className="mt-5">
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -201,7 +206,7 @@ function AQIOverview() {
           }}
           className="flex flex-col gap-2 sm:flex-row"
         >
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search
               size={16}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71818D]"
@@ -252,7 +257,7 @@ function AQIOverview() {
 
       {/* Loading */}
       {loading && (
-        <div className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6">
+        <div className="mt-6 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5">
           <div className="flex items-center gap-3 text-sm text-[#A4B2BC]">
             <RefreshCw size={16} className="animate-spin text-[#A9D9E8]" />
             Loading atmospheric data...
@@ -267,46 +272,98 @@ function AQIOverview() {
         </div>
       )}
 
-      {/* Main Data */}
+      {/* Compact AQI Summary */}
       {!loading && !error && current && (
         <>
-          <div className="mt-7 grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-            {/* AQI Main Card */}
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[radial-gradient(ellipse_at_90%_0%,rgba(93,160,184,0.13),transparent_45%),rgba(11,19,27,0.82)] p-5 md:p-6">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-semibold tracking-[0.16em] text-[#A5B4BF]">
-                    AIR QUALITY INDEX
-                  </p>
-                  <p className="mt-1 text-[10px] text-[#73838F]">
-                    United States AQI scale
-                  </p>
-                </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-[1.3fr_0.7fr]">
+            <div className="relative overflow-hidden rounded-2xl border border-[#A9D9E8]/15 bg-[radial-gradient(ellipse_at_90%_0%,rgba(93,160,184,0.13),transparent_45%),rgba(11,19,27,0.82)] p-5 md:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[10px] font-semibold tracking-[0.16em] text-[#A5B4BF]">
+                  CURRENT AIR QUALITY INDEX
+                </p>
 
                 <span className="rounded-lg border border-white/[0.09] bg-white/[0.035] px-2.5 py-1.5 text-[9px] tracking-wider text-[#A9D9E8]">
                   US AQI
                 </span>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-end gap-4">
-                <p className={`text-6xl font-semibold tracking-tighter md:text-7xl ${getAQIColor(aqiValue)}`}>
+              <div className="mt-4 flex flex-wrap items-end gap-3">
+                <p className={`text-5xl font-semibold tracking-tighter md:text-6xl ${getAQIColor(aqiValue)}`}>
                   {aqiValue ?? '—'}
                 </p>
 
-                <span className={`mb-2 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium ${getAQIBadgeStyle(aqiValue)}`}>
+                <span className={`mb-1 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium ${getAQIBadgeStyle(aqiValue)}`}>
                   {getAQIStatus(aqiValue)}
                 </span>
               </div>
 
+              <p className="mt-3 text-xs text-[#8796A2]">
+                United States Air Quality Index · Scale: 0–500
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-white/[0.09] bg-[#0B131B]/75 p-5 md:p-6">
+              <div className="flex items-center gap-2 text-[#A9D9E8]">
+                <EcoIcon name="globe" size={15} />
+                <p className="text-[10px] font-semibold tracking-[0.15em]">
+                  EUROPEAN AQI
+                </p>
+              </div>
+
+              <p className="mt-4 text-4xl font-semibold tracking-tight text-[#E6EEF2]">
+                {current.european_aqi ?? '—'}
+              </p>
+
+              <p className="mt-2 text-xs text-[#8796A2]">
+                European air quality index
+              </p>
+            </div>
+          </div>
+
+          {/* Expand / Collapse */}
+          <button
+            type="button"
+            onClick={() => setDetailsOpen((open) => !open)}
+            aria-expanded={detailsOpen}
+            className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-[#A9D9E8]/15 bg-[#A9D9E8]/[0.045] px-4 py-3.5 text-left transition hover:border-[#A9D9E8]/30 hover:bg-[#A9D9E8]/[0.08]"
+          >
+            <span>
+              <span className="block text-sm font-medium text-[#D8E8EE]">
+                {detailsOpen ? 'Hide detailed measurements' : 'Explore detailed air quality data'}
+              </span>
+              <span className="mt-1 block text-[10px] text-[#8796A2]">
+                AQI scale, pollutant concentrations and scientific sources
+              </span>
+            </span>
+
+            {detailsOpen ? (
+              <ChevronUp size={18} className="shrink-0 text-[#A9D9E8]" />
+            ) : (
+              <ChevronDown size={18} className="shrink-0 text-[#A9D9E8]" />
+            )}
+          </button>
+
+          {detailsOpen && (
+            <div className="mt-4 space-y-4">
               {/* AQI Scale */}
-              <div className="mt-8">
-                <div className="mb-2 flex justify-between text-[10px] text-[#788792]">
-                  <span>0 · Good</span>
-                  <span>500 · Hazardous</span>
+              <div className="rounded-2xl border border-white/[0.09] bg-[#0B131B]/75 p-5 md:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-semibold tracking-[0.16em] text-[#A9D9E8]">
+                      UNITED STATES AQI SCALE
+                    </p>
+                    <h3 className="mt-2 text-base font-semibold text-[#F0F4F6]">
+                      Air Quality Classification
+                    </h3>
+                  </div>
+
+                  <span className={`rounded-full border px-3 py-1.5 text-xs ${getAQIBadgeStyle(aqiValue)}`}>
+                    Current: {aqiValue ?? '—'}
+                  </span>
                 </div>
 
                 <div
-                  className="relative h-2.5 w-full overflow-hidden rounded-full"
+                  className="relative mt-6 h-3 w-full overflow-hidden rounded-full"
                   style={{
                     backgroundImage:
                       'linear-gradient(to right, #00e400 0%, #ffff00 10%, #ff7e00 20%, #ff0000 30%, #8f3f97 40%, #7e0023 60%, #7e0023 100%)',
@@ -323,112 +380,96 @@ function AQIOverview() {
                   )}
                 </div>
 
-                <p className="mt-2 text-[10px] text-[#788792]">
-                  Position on the US AQI scale (0–500)
-                </p>
-              </div>
+                <div className="mt-2 flex justify-between text-[10px] text-[#788792]">
+                  <span>0 · Good</span>
+                  <span>500 · Hazardous</span>
+                </div>
 
-              {/* AQI Legend */}
-              <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
-                {[
-                  { color: 'bg-green-400', label: 'Good', range: '0–50' },
-                  { color: 'bg-yellow-400', label: 'Moderate', range: '51–100' },
-                  { color: 'bg-orange-400', label: 'Sensitive', range: '101–150' },
-                  { color: 'bg-red-500', label: 'Unhealthy', range: '151–200' },
-                  { color: 'bg-purple-500', label: 'Very Unhealthy', range: '201–300' },
-                  { color: 'bg-rose-600', label: 'Hazardous', range: '301–500' },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <div className="flex items-center gap-1.5">
-                      <span className={`h-2 w-2 rounded-full ${item.color}`} />
-                      <span className="text-[10px] text-[#C5D0D8]">
-                        {item.label}
-                      </span>
+                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {aqiLegend.map((item) => (
+                    <div key={item.label}>
+                      <div className="flex items-center gap-2">
+                        <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
+                        <span className="text-[11px] text-[#C5D0D8]">
+                          {item.label}
+                        </span>
+                      </div>
+                      <p className="mt-1 pl-4 text-[10px] text-[#71808B]">
+                        {item.range}
+                      </p>
                     </div>
-                    <p className="mt-1 pl-3.5 text-[10px] text-[#71808B]">
-                      {item.range}
-                    </p>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pollutants */}
+              <div className="rounded-2xl border border-white/[0.09] bg-[#0B131B]/75 p-5 md:p-6">
+                <div className="flex items-center gap-2 text-[#A9D9E8]">
+                  <EcoIcon name="atmosphere" size={15} />
+                  <p className="text-[10px] font-semibold tracking-[0.16em]">
+                    ATMOSPHERIC COMPOSITION
+                  </p>
+                </div>
+
+                <h3 className="mt-2 text-base font-semibold text-[#F0F4F6]">
+                  Pollutant Measurements
+                </h3>
+
+                <p className="mt-1 text-xs text-[#82919C]">
+                  Current model-estimated concentrations
+                </p>
+
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {pollutants.map((pollutant) => (
+                    <div
+                      key={pollutant.key}
+                      className="min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.035] p-4 transition hover:border-[#A9D9E8]/20 hover:bg-white/[0.055]"
+                    >
+                      <p className="text-[11px] font-medium text-[#B9C6CE]">
+                        {pollutant.name}
+                      </p>
+
+                      <p className="mt-1 text-[10px] text-[#73838F]">
+                        {pollutant.description}
+                      </p>
+
+                      <p className="mt-4 break-all text-xl font-semibold tracking-tight text-[#E6EEF2]">
+                        {current[pollutant.key] ?? '—'}
+                      </p>
+
+                      <p className="mt-1 text-[10px] text-[#71808B]">
+                        {units?.[pollutant.key] ?? ''}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Scientific Source */}
+              <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.15em] text-[#8796A2]">
+                    <EcoIcon name="research" size={13} />
+                    DATA SOURCE
                   </div>
-                ))}
-              </div>
 
-              <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
-                <span className="text-xs text-[#8796A2]">
-                  European AQI
-                </span>
-                <span className="text-sm font-semibold text-[#D8E4E9]">
-                  {current.european_aqi ?? '—'}
-                </span>
-              </div>
-            </div>
+                  <span className="text-xs font-medium text-[#A9D9E8]">
+                    Open-Meteo Air Quality API
+                  </span>
+                </div>
 
-            {/* Pollutants */}
-            <div className="rounded-2xl border border-white/[0.09] bg-[#0B131B]/75 p-5 md:p-6">
-              <div className="flex items-center gap-2 text-[#A9D9E8]">
-                <Activity size={15} />
-                <p className="text-[10px] font-semibold tracking-[0.16em]">
-                  ATMOSPHERIC COMPOSITION
+                <p className="mt-3 text-xs text-[#8796A2]">
+                  <span className="text-[#C5D0D8]">Measurement time:</span>{' '}
+                  {current.time} ({airQuality?.timezone || 'Local time'})
+                </p>
+
+                <p className="mt-2 text-[10px] leading-5 text-[#71808B]">
+                  AQI and pollutant values are model-based estimates, not
+                  direct ground-station measurements.
                 </p>
               </div>
-
-              <h3 className="mt-3 text-base font-semibold text-[#F0F4F6]">
-                Pollutant Measurements
-              </h3>
-
-              <p className="mt-1 text-xs text-[#82919C]">
-                Current model-estimated concentrations
-              </p>
-
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                {pollutants.map((pollutant) => (
-                  <div
-                    key={pollutant.key}
-                    className="rounded-xl border border-white/[0.07] bg-white/[0.035] p-4 transition hover:border-[#A9D9E8]/20 hover:bg-white/[0.055]"
-                  >
-                    <p className="text-[11px] font-medium text-[#B9C6CE]">
-                      {pollutant.name}
-                    </p>
-
-                    <p className="mt-1 text-[10px] text-[#73838F]">
-                      {pollutant.description}
-                    </p>
-
-                    <p className="mt-4 break-all text-xl font-semibold tracking-tight text-[#E6EEF2]">
-                      {current[pollutant.key] ?? '—'}
-                    </p>
-
-                    <p className="mt-1 text-[10px] text-[#71808B]">
-                      {units?.[pollutant.key] ?? ''}
-                    </p>
-                  </div>
-                ))}
-              </div>
             </div>
-          </div>
-
-          {/* Data Source */}
-          <div className="mt-6 flex flex-col gap-3 border-t border-white/[0.08] pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.15em] text-[#8796A2]">
-                <Globe2 size={13} />
-                DATA SOURCE
-              </div>
-
-              <span className="text-xs font-medium text-[#A9D9E8]">
-                Open-Meteo Air Quality API
-              </span>
-            </div>
-
-            <p className="text-xs text-[#8796A2]">
-              <span className="text-[#C5D0D8]">Measurement time:</span>{' '}
-              {current.time} ({airQuality?.timezone || 'Local time'})
-            </p>
-
-            <p className="text-[10px] leading-5 text-[#71808B]">
-              AQI and pollutant values are model-based estimates, not
-              direct ground-station measurements.
-            </p>
-          </div>
+          )}
         </>
       )}
     </section>

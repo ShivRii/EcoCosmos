@@ -1,18 +1,11 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Sparkles,
   RefreshCw,
-  BookOpen,
-  Earth,
-  Thermometer,
-  Rocket,
-  Leaf,
-  Telescope,
   ArrowDown,
   ArrowUpRight,
-  Orbit,
 } from 'lucide-react'
+import EcoIcon from '../icons/EcoIcon'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
@@ -23,7 +16,7 @@ const STORY_CHAPTERS = [
   {
     title: 'The Day Your Journey Began',
     shortTitle: 'Your Beginning',
-    icon: Earth,
+    icon: 'earth',
     number: '01',
     theme: 'from-sky-500/15 via-slate-900/30 to-transparent',
     accent: '#A9D9E8',
@@ -32,7 +25,7 @@ const STORY_CHAPTERS = [
   {
     title: "Earth's Changing Climate",
     shortTitle: 'Earth & Climate',
-    icon: Thermometer,
+    icon: 'overview',
     number: '02',
     theme: 'from-amber-500/10 via-slate-900/30 to-transparent',
     accent: '#E8C89A',
@@ -41,7 +34,7 @@ const STORY_CHAPTERS = [
   {
     title: 'Humanity Explores Space',
     shortTitle: 'Space Exploration',
-    icon: Rocket,
+    icon: 'space',
     number: '03',
     theme: 'from-indigo-500/15 via-slate-900/30 to-transparent',
     accent: '#B9B8F2',
@@ -50,7 +43,7 @@ const STORY_CHAPTERS = [
   {
     title: 'Our Changing Planet',
     shortTitle: 'Our Planet',
-    icon: Leaf,
+    icon: 'earth',
     number: '04',
     theme: 'from-emerald-500/10 via-slate-900/30 to-transparent',
     accent: '#A8D5B5',
@@ -59,7 +52,7 @@ const STORY_CHAPTERS = [
   {
     title: 'What Comes Next',
     shortTitle: 'The Road Ahead',
-    icon: Telescope,
+    icon: 'space',
     number: '05',
     theme: 'from-cyan-500/15 via-slate-900/30 to-transparent',
     accent: '#A9D9E8',
@@ -286,7 +279,6 @@ function ChapterVisuals({ visuals, loading, birthYear }) {
   )
 }
 
-
 function AIScienceStory({
   studentProfile,
   temperatureData = [],
@@ -333,68 +325,66 @@ function AIScienceStory({
     parsedStory.chapters.length > 0
 
   /* New: Retrieve visuals independently for all five chapters. */
-  
-useEffect(() => {
-  if (!story) return
 
-  let cancelled = false
+  useEffect(() => {
+    if (!story) return
 
-  async function loadChapterVisuals() {
-    // Defer state updates until the effect has completed.
-    await Promise.resolve()
+    let cancelled = false
 
-    if (cancelled) return
+    async function loadChapterVisuals() {
+      // Defer state updates until the effect has completed.
+      await Promise.resolve()
 
-    setVisualsLoading(true)
+      if (cancelled) return
 
-    try {
-      const results = await Promise.all(
-        STORY_CHAPTERS.map(async (chapter) => {
-          const visualKey = CHAPTER_VISUAL_KEYS[chapter.number]
+      setVisualsLoading(true)
 
-          const result = await getScienceVisuals({
-            chapter: visualKey,
-            birthYear: hasBirthYear ? birthYear : undefined,
-            classLevel,
-            spaceMilestones,
-            environmentalMilestones,
+      try {
+        const results = await Promise.all(
+          STORY_CHAPTERS.map(async (chapter) => {
+            const visualKey = CHAPTER_VISUAL_KEYS[chapter.number]
+
+            const result = await getScienceVisuals({
+              chapter: visualKey,
+              birthYear: hasBirthYear ? birthYear : undefined,
+              classLevel,
+              spaceMilestones,
+              environmentalMilestones,
+            })
+
+            return [chapter.number, result]
           })
+        )
 
-          return [chapter.number, result]
-        })
-      )
+        if (!cancelled) {
+          setChapterVisuals(Object.fromEntries(results))
+        }
+      } catch (err) {
+        console.error('Science visual retrieval failed:', err)
 
-      if (!cancelled) {
-        setChapterVisuals(Object.fromEntries(results))
-      }
-    } catch (err) {
-      console.error('Science visual retrieval failed:', err)
-
-      if (!cancelled) {
-        setChapterVisuals({})
-      }
-    } finally {
-      if (!cancelled) {
-        setVisualsLoading(false)
+        if (!cancelled) {
+          setChapterVisuals({})
+        }
+      } finally {
+        if (!cancelled) {
+          setVisualsLoading(false)
+        }
       }
     }
-  }
 
-  loadChapterVisuals()
+    loadChapterVisuals()
 
-  return () => {
-    cancelled = true
-  }
-}, [
-  story,
-  classLevel,
-  birthYear,
-  hasBirthYear,
-  spaceMilestones,
-  environmentalMilestones,
-])
-
-  
+    return () => {
+      cancelled = true
+    }
+  }, [
+    story,
+    classLevel,
+    birthYear,
+    hasBirthYear,
+    spaceMilestones,
+    environmentalMilestones,
+  ])
 
   function buildScienceContext() {
     const climateRecords = relevantClimateRecords
@@ -532,7 +522,7 @@ Requirements:
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 rounded-full border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.06] px-3 py-1.5">
-            <Orbit size={13} className="text-[#A9D9E8]" />
+            <EcoIcon name="space" size={13} />
             <span className="text-[10px] font-semibold tracking-[0.16em] text-[#A9D9E8]">
               A JOURNEY THROUGH TIME & SPACE
             </span>
@@ -576,7 +566,7 @@ Requirements:
               </>
             ) : (
               <>
-                <Sparkles size={16} />
+                <EcoIcon name="ai" size={16} />
                 {story ? 'Regenerate story' : 'Begin your journey'}
               </>
             )}
@@ -595,15 +585,15 @@ Requirements:
 
         <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/[0.08] pt-5 text-[11px] text-[#778493]">
           <span className="flex items-center gap-2">
-            <Earth size={14} />
+            <EcoIcon name="earth" size={14} />
             Earth science
           </span>
           <span className="flex items-center gap-2">
-            <Rocket size={14} />
+            <EcoIcon name="space" size={14} />
             Space exploration
           </span>
           <span className="flex items-center gap-2">
-            <BookOpen size={14} />
+            <EcoIcon name="overview" size={14} />
             Class-adaptive learning
           </span>
         </div>
@@ -711,7 +701,7 @@ Requirements:
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <div className="flex items-center gap-2 text-xs font-medium tracking-wider text-[#A9D9E8]">
-              <Sparkles size={15} />
+              <EcoIcon name="ai" size={15} />
               AI-GENERATED SCIENCE STORY
             </div>
 
@@ -731,8 +721,6 @@ Requirements:
 
           {hasStructuredChapters ? (
             parsedStory.chapters.map((chapter) => {
-              const Icon = chapter.icon
-
               return (
                 <article
                   key={chapter.number}
@@ -750,7 +738,7 @@ Requirements:
                           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/[0.10] bg-white/[0.045]"
                           style={{ color: chapter.accent }}
                         >
-                          <Icon size={23} strokeWidth={1.7} />
+                          <EcoIcon name={chapter.icon} size={23} />
                         </div>
 
                         <div>
@@ -806,7 +794,7 @@ Requirements:
 
           <div className="rounded-2xl border border-white/[0.08] bg-[#0D141D] p-5">
             <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#A9D9E8]">
-              <BookOpen size={15} />
+              <EcoIcon name="overview" size={15} />
               ABOUT THIS STORY
             </div>
 

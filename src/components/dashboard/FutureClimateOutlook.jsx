@@ -10,11 +10,8 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts'
-import {
-  TrendingUp,
-  Sparkles,
-  ExternalLink,
-} from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
+import EcoIcon from '../icons/EcoIcon'
 
 import {
   FUTURE_CLIMATE_PROJECTIONS,
@@ -26,14 +23,14 @@ function FutureClimateOutlook({ studentProfile, onExplain }) {
 
   const periodDetails = {
     mid: {
-      label: '2041–2060',
+      label: '2041â€“2060',
       title: 'Mid-century outlook',
-      description: '20-year average global warming during 2041–2060.',
+      description: '20-year average global warming during 2041â€“2060.',
     },
     long: {
-      label: '2081–2100',
+      label: '2081â€“2100',
       title: 'End-century outlook',
-      description: '20-year average global warming during 2081–2100.',
+      description: '20-year average global warming during 2081â€“2100.',
     },
   }
 
@@ -53,14 +50,14 @@ function FutureClimateOutlook({ studentProfile, onExplain }) {
     const scenarioData = chartData
       .map(
         (item) =>
-          `${item.scenario}: central estimate ${item.estimate}°C, very likely range ${item.low}–${item.high}°C`
+          `${item.scenario}: central estimate ${item.estimate}Â°C, very likely range ${item.low}â€“${item.high}Â°C`
       )
       .join('\n')
 
     const context = `
 DATASET: IPCC Sixth Assessment Report, Working Group I
 SOURCE: Table SPM.1
-REFERENCE BASELINE: 1850–1900
+REFERENCE BASELINE: 1850â€“1900
 UNIT: Degrees Celsius
 DATA TYPE: Assessed global surface temperature projections
 TIME PERIOD: ${selectedPeriod.label}
@@ -79,7 +76,7 @@ These are global projections, not predictions for a specific city or student.
 They are conditional scenarios, not probabilities or guaranteed outcomes.
 Do not describe projections as actual observations.
 Do not invent impacts or numerical data.
-Clearly identify the 1850–1900 reference baseline.
+Clearly identify the 1850â€“1900 reference baseline.
 `
 
     onExplain(context.trim())
@@ -92,12 +89,12 @@ Clearly identify the 1850–1900 reference baseline.
     <section className={`${glassCard} overflow-hidden p-5 md:p-7`}>
       <div className="flex items-start gap-3">
         <div className="cosmos-glass rounded-xl p-3 text-[#A9D9E8]">
-          <TrendingUp size={21} />
+          <EcoIcon name="overview" size={21} />
         </div>
 
         <div>
           <p className="text-[10px] tracking-[0.18em] text-[#A9D9E8]">
-            IPCC · CLIMATE PROJECTIONS
+            IPCC Â· CLIMATE PROJECTIONS
           </p>
 
           <h2 className="mt-2 text-xl font-semibold text-white">
@@ -165,7 +162,7 @@ Clearly identify the 1850–1900 reference baseline.
                 domain={[0, 6]}
                 stroke="#737B85"
                 tick={{ fontSize: 10, fill: '#A0AAB7' }}
-                tickFormatter={(value) => `${value}°`}
+                tickFormatter={(value) => `${value}Â°`}
                 tickLine={false}
                 axisLine={false}
               />
@@ -179,7 +176,7 @@ Clearly identify the 1850–1900 reference baseline.
                   fontSize: '12px',
                 }}
                 formatter={(value) => [
-                  `${Number(value).toFixed(1)}°C`,
+                  `${Number(value).toFixed(1)}Â°C`,
                   'Central estimate',
                 ]}
                 labelFormatter={(label) => `Scenario: ${label}`}
@@ -195,7 +192,7 @@ Clearly identify the 1850–1900 reference baseline.
         </div>
 
         <p className="mt-2 text-center text-[11px] text-[#929EAE]">
-          Central estimate · °C above the 1850–1900 baseline
+          Central estimate Â· Â°C above the 1850â€“1900 baseline
         </p>
       </div>
 
@@ -223,12 +220,12 @@ Clearly identify the 1850–1900 reference baseline.
               </div>
 
               <span className="text-sm font-semibold text-[#B9E4F0]">
-                {item.estimate.toFixed(1)}°C
+                {item.estimate.toFixed(1)}Â°C
               </span>
             </div>
 
             <p className="mt-2 text-xs text-[#A0AAB7]">
-              Very likely range: {item.low.toFixed(1)}°C – {item.high.toFixed(1)}°C
+              Very likely range: {item.low.toFixed(1)}Â°C â€“ {item.high.toFixed(1)}Â°C
             </p>
           </div>
         ))}
@@ -255,7 +252,7 @@ Clearly identify the 1850–1900 reference baseline.
         disabled={!onExplain}
         className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3 text-sm font-medium text-[#A9D9E8] transition hover:bg-[#A9D9E8]/[0.13] disabled:opacity-40"
       >
-        <Sparkles size={17} />
+        <EcoIcon name="ai" size={17} />
         Explain these future scenarios with AI
       </button>
 
@@ -266,7 +263,7 @@ Clearly identify the 1850–1900 reference baseline.
         </p>
 
         <p className="mt-2 text-xs leading-5 text-[#A0AAB7]">
-          {PROJECTION_SOURCE.name} · {PROJECTION_SOURCE.table}.
+          {PROJECTION_SOURCE.name} Â· {PROJECTION_SOURCE.table}.
           Temperature changes relative to {PROJECTION_SOURCE.baseline}.
           These are assessed projections, not observed temperatures.
         </p>

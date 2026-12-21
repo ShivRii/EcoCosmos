@@ -1,4 +1,6 @@
 
+import { useEffect, useMemo, useState } from 'react'
+
 import SpaceTimeline from '../components/dashboard/SpaceTimeline'
 import EnvironmentalTimeline from '../components/dashboard/EnvironmentalTimeline'
 import AIScienceStory from '../components/dashboard/AIScienceStory'
@@ -8,8 +10,6 @@ import { SPACE_MILESTONES } from '../data/spaceMilestones'
 import {
   ENVIRONMENTAL_MILESTONES,
 } from '../data/environmentalMilestones'
-
-import { useEffect, useMemo, useState } from 'react'
 
 import {
   LineChart,
@@ -29,6 +29,8 @@ import {
   Sparkles,
   ArrowUpRight,
   Clock3,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 
 import { fetchGlobalTemperature } from '../services/api/globalTemperature'
@@ -42,6 +44,10 @@ function MyLifetime({ studentProfile, onExplain, onNavigate }) {
   const [temperatureData, setTemperatureData] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const [chartOpen, setChartOpen] = useState(false)
+  const [storyOpen, setStoryOpen] = useState(false)
+  const [futureOpen, setFutureOpen] = useState(false)
 
   const birthYear = Number(studentProfile?.birthYear)
 
@@ -157,72 +163,72 @@ Do not invent missing observations or claim this is live data.
   const glassCard =
     'cosmos-glass cosmos-glass-hover rounded-2xl'
 
+  const toggleButton =
+    'flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-white/[0.03] sm:p-5'
+
   return (
-    <section className="mx-auto max-w-6xl space-y-7">
+    <section className="mx-auto max-w-6xl space-y-5 sm:space-y-6">
 
       {/* Page heading */}
-<div className="cosmos-glass cosmos-glass-hover rounded-2xl p-6 md:p-8">
-  <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A9D9E8]">
-    YOUR PERSONAL SCIENCE JOURNEY
-  </p>
+      <div className={`${glassCard} p-5 sm:p-6 md:p-8`}>
+        <p className="text-[10px] font-semibold tracking-[0.2em] text-[#A9D9E8]">
+          YOUR PERSONAL SCIENCE JOURNEY
+        </p>
 
-  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-white md:text-4xl">
-    My Lifetime
-  </h1>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
+          My Lifetime
+        </h1>
 
-  <p className="mt-3 max-w-2xl text-sm leading-6 text-[#A0AAB7]">
-    Explore Earth's changing climate and humanity's discoveries
-    through the years of your lifetime.
-  </p>
-</div>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#A0AAB7]">
+          Explore Earth's changing climate and humanity's discoveries
+          through the years of your lifetime.
+        </p>
+      </div>
 
       {/* Personal statistics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 
-        <div className={`${glassCard} p-5`}>
-          <CalendarDays className="text-[#A9D9E8]" size={21} />
+        <div className={`${glassCard} min-w-0 p-4 sm:p-5`}>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[#A0AAB7]">Your birth year</p>
+            <CalendarDays className="text-[#A9D9E8]" size={19} />
+          </div>
 
-          <p className="mt-5 text-xs text-[#A0AAB7]">
-            Your birth year
-          </p>
-
-          <p className="mt-2 text-3xl font-semibold text-white">
+          <p className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
             {hasBirthYear ? birthYear : '—'}
           </p>
 
-          <p className="mt-2 text-xs text-[#929EAE]">
+          <p className="mt-1 text-xs text-[#929EAE]">
             {hasBirthYear ? 'Your journey began' : 'Optional profile detail'}
           </p>
         </div>
 
-        <div className={`${glassCard} p-5`}>
-          <Clock3 className="text-[#A9D9E8]" size={21} />
+        <div className={`${glassCard} min-w-0 p-4 sm:p-5`}>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[#A0AAB7]">Years represented</p>
+            <Clock3 className="text-[#A9D9E8]" size={19} />
+          </div>
 
-          <p className="mt-5 text-xs text-[#A0AAB7]">
-            Years represented
-          </p>
-
-          <p className="mt-2 text-3xl font-semibold text-white">
+          <p className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
             {yearsCovered ?? '—'}
           </p>
 
-          <p className="mt-2 text-xs text-[#929EAE]">
+          <p className="mt-1 text-xs text-[#929EAE]">
             Available annual records, including birth year
           </p>
         </div>
 
-        <div className={`${glassCard} p-5`}>
-          <Earth className="text-[#A9D9E8]" size={21} />
+        <div className={`${glassCard} min-w-0 p-4 sm:p-5 sm:col-span-2 lg:col-span-1`}>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-[#A0AAB7]">Latest data year</p>
+            <Earth className="text-[#A9D9E8]" size={19} />
+          </div>
 
-          <p className="mt-5 text-xs text-[#A0AAB7]">
-            Latest data year
-          </p>
-
-          <p className="mt-2 text-3xl font-semibold text-white">
+          <p className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
             {latestRecord?.year ?? '—'}
           </p>
 
-          <p className="mt-2 text-xs text-[#929EAE]">
+          <p className="mt-1 text-xs text-[#929EAE]">
             Latest completed annual observation
           </p>
         </div>
@@ -230,14 +236,14 @@ Do not invent missing observations or claim this is live data.
 
       {/* Optional birth year prompt */}
       {!hasBirthYear && (
-        <div className={`${glassCard} flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between`}>
-          <div>
+        <div className={`${glassCard} flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5`}>
+          <div className="min-w-0">
             <h2 className="font-medium text-white">
               Add your birth year
             </h2>
 
-            <p className="mt-2 text-sm text-[#A0AAB7]">
-              Add it to explore climate observations from your lifetime.
+            <p className="mt-1 text-sm text-[#A0AAB7]">
+              Explore climate observations from your lifetime.
             </p>
           </div>
 
@@ -252,23 +258,23 @@ Do not invent missing observations or claim this is live data.
       )}
 
       {/* NASA climate data */}
-      <div className={`${glassCard} overflow-hidden p-5 md:p-7`}>
+      <div className={`${glassCard} overflow-hidden p-4 sm:p-5 md:p-7`}>
 
         <div className="flex items-start gap-3">
-          <div className="cosmos-glass rounded-xl p-3 text-[#A9D9E8]">
+          <div className="cosmos-glass shrink-0 rounded-xl p-3 text-[#A9D9E8]">
             <Thermometer size={21} />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] tracking-[0.18em] text-[#A9D9E8]">
               NASA · GISTEMP V4
             </p>
 
-            <h2 className="mt-2 text-xl font-semibold text-white">
+            <h2 className="mt-2 text-lg font-semibold text-white sm:text-xl">
               Earth's Climate During Your Lifetime
             </h2>
 
-            <p className="mt-2 text-sm text-[#A0AAB7]">
+            <p className="mt-2 text-sm leading-6 text-[#A0AAB7]">
               Annual global surface temperature anomalies relative
               to the 1951–1980 average.
             </p>
@@ -290,14 +296,14 @@ Do not invent missing observations or claim this is live data.
         {!loading && !error && latestRecord && (
           <>
             {/* Then vs now */}
-            <div className="mt-7 grid gap-4 md:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-              <div className={`${glassCard} p-5`}>
+              <div className={`${glassCard} min-w-0 p-4 sm:p-5`}>
                 <p className="text-xs text-[#A0AAB7]">
                   Birth-year anomaly
                 </p>
 
-                <p className="mt-3 text-3xl font-semibold text-white">
+                <p className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
                   {birthYearRecord
                     ? formatAnomaly(birthYearRecord.anomaly)
                     : 'Unavailable'}
@@ -310,12 +316,12 @@ Do not invent missing observations or claim this is live data.
                 </p>
               </div>
 
-              <div className={`${glassCard} p-5`}>
+              <div className={`${glassCard} min-w-0 p-4 sm:p-5`}>
                 <p className="text-xs text-[#A0AAB7]">
                   Latest completed annual anomaly
                 </p>
 
-                <p className="mt-3 text-3xl font-semibold text-[#B9E4F0]">
+                <p className="mt-3 text-2xl font-semibold text-[#B9E4F0] sm:text-3xl">
                   {formatAnomaly(latestRecord.anomaly)}
                 </p>
 
@@ -326,16 +332,16 @@ Do not invent missing observations or claim this is live data.
             </div>
 
             {/* Difference */}
-            <div className={`${glassCard} mt-4 p-5`}>
+            <div className={`${glassCard} mt-3 p-4 sm:p-5`}>
               <div className="flex items-center gap-2 text-[#A9D9E8]">
                 <TrendingUp size={18} />
 
-                <p className="text-xs font-medium">
+                <p className="text-[11px] font-medium tracking-wide">
                   DIFFERENCE BETWEEN ANNUAL ANOMALIES
                 </p>
               </div>
 
-              <p className="mt-3 text-3xl font-semibold text-white">
+              <p className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
                 {anomalyDifference === null
                   ? 'Unavailable'
                   : formatAnomaly(anomalyDifference)}
@@ -348,85 +354,101 @@ Do not invent missing observations or claim this is live data.
               </p>
             </div>
 
-            {/* Lifetime chart */}
-            <div className={`${glassCard} mt-7 p-4 md:p-6`}>
+            {/* Expandable climate chart */}
+            <div className={`${glassCard} mt-4 overflow-hidden`}>
+              <button
+                type="button"
+                onClick={() => setChartOpen((value) => !value)}
+                aria-expanded={chartOpen}
+                className={toggleButton}
+              >
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-white">
+                    Your Climate Timeline
+                  </h3>
 
-              <div className="mb-5">
-                <h3 className="font-semibold text-white">
-                  Your Climate Timeline
-                </h3>
-
-                <p className="mt-1 text-xs text-[#A0AAB7]">
-                  Annual global temperature anomaly · °C
-                </p>
-              </div>
-
-              {lifetimeData.length > 0 ? (
-                <div className="h-72 w-full md:h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
-                      data={lifetimeData}
-                      margin={{
-                        top: 10,
-                        right: 12,
-                        left: -15,
-                        bottom: 5,
-                      }}
-                    >
-                      <CartesianGrid
-                        stroke="#343A43"
-                        strokeDasharray="3 5"
-                        vertical={false}
-                      />
-
-                      <XAxis
-                        dataKey="year"
-                        stroke="#737B85"
-                        tick={{ fontSize: 10, fill: '#A0AAB7' }}
-                        minTickGap={35}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-
-                      <YAxis
-                        stroke="#737B85"
-                        tick={{ fontSize: 10, fill: '#A0AAB7' }}
-                        tickFormatter={(value) => `${value}°`}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#101820',
-                          border: '1px solid rgba(207,225,245,0.16)',
-                          borderRadius: '12px',
-                          color: '#F4F5F6',
-                          fontSize: '12px',
-                          backdropFilter: 'blur(18px)',
-                        }}
-                        formatter={(value) => [
-                          `${Number(value).toFixed(2)}°C`,
-                          'Temperature anomaly',
-                        ]}
-                        labelFormatter={(label) => `Year: ${label}`}
-                      />
-
-                      <Line
-                        type="monotone"
-                        dataKey="anomaly"
-                        stroke="#A9D9E8"
-                        strokeWidth={2.2}
-                        dot={false}
-                        activeDot={{ r: 5 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
+                  <p className="mt-1 text-xs text-[#A0AAB7]">
+                    Explore annual temperature observations · °C
+                  </p>
                 </div>
-              ) : (
-                <p className="py-12 text-center text-sm text-[#A0AAB7]">
-                  No annual observations are available for this period.
-                </p>
+
+                {chartOpen ? (
+                  <ChevronUp className="shrink-0 text-[#A9D9E8]" size={19} />
+                ) : (
+                  <ChevronDown className="shrink-0 text-[#A9D9E8]" size={19} />
+                )}
+              </button>
+
+              {chartOpen && (
+                <div className="border-t border-white/[0.08] p-3 sm:p-5">
+                  {lifetimeData.length > 0 ? (
+                    <div className="h-64 w-full min-w-0 sm:h-80">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart
+                          data={lifetimeData}
+                          margin={{
+                            top: 10,
+                            right: 12,
+                            left: -15,
+                            bottom: 5,
+                          }}
+                        >
+                          <CartesianGrid
+                            stroke="#343A43"
+                            strokeDasharray="3 5"
+                            vertical={false}
+                          />
+
+                          <XAxis
+                            dataKey="year"
+                            stroke="#737B85"
+                            tick={{ fontSize: 10, fill: '#A0AAB7' }}
+                            minTickGap={35}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+
+                          <YAxis
+                            stroke="#737B85"
+                            tick={{ fontSize: 10, fill: '#A0AAB7' }}
+                            tickFormatter={(value) => `${value}°`}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: '#101820',
+                              border: '1px solid rgba(207,225,245,0.16)',
+                              borderRadius: '12px',
+                              color: '#F4F5F6',
+                              fontSize: '12px',
+                              backdropFilter: 'blur(18px)',
+                            }}
+                            formatter={(value) => [
+                              `${Number(value).toFixed(2)}°C`,
+                              'Temperature anomaly',
+                            ]}
+                            labelFormatter={(label) => `Year: ${label}`}
+                          />
+
+                          <Line
+                            type="monotone"
+                            dataKey="anomaly"
+                            stroke="#A9D9E8"
+                            strokeWidth={2.2}
+                            dot={false}
+                            activeDot={{ r: 5 }}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className="py-12 text-center text-sm text-[#A0AAB7]">
+                      No annual observations are available for this period.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
 
@@ -435,15 +457,15 @@ Do not invent missing observations or claim this is live data.
               type="button"
               onClick={explainClimateJourney}
               disabled={!onExplain}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3 text-sm font-medium text-[#A9D9E8] transition hover:bg-[#A9D9E8]/[0.13] disabled:opacity-40"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#A9D9E8]/20 bg-[#A9D9E8]/[0.07] px-4 py-3 text-sm font-medium text-[#A9D9E8] transition hover:bg-[#A9D9E8]/[0.13] disabled:opacity-40"
             >
               <Sparkles size={17} />
-              Explain my climate journey with AI
+              <span>Explain my climate journey with AI</span>
               <ArrowUpRight size={16} />
             </button>
 
             {/* Source information */}
-            <div className="mt-6 border-t border-white/[0.08] pt-5">
+            <div className="mt-5 border-t border-white/[0.08] pt-4">
               <p className="text-xs font-medium text-[#A9D9E8]">
                 DATA SOURCE · NASA GISS GISTEMP V4
               </p>
@@ -465,21 +487,87 @@ Do not invent missing observations or claim this is live data.
       {/* Environmental timeline */}
       <EnvironmentalTimeline birthYear={studentProfile?.birthYear} />
 
-      {/* Cinematic five-chapter science story */}
-      <AIScienceStory
-        studentProfile={studentProfile}
-        temperatureData={temperatureData}
-        birthYearRecord={birthYearRecord}
-        latestRecord={latestRecord}
-        spaceMilestones={SPACE_MILESTONES}
-        environmentalMilestones={ENVIRONMENTAL_MILESTONES}
-      />
+      {/* Expandable AI Science Story */}
+      <div className={`${glassCard} overflow-hidden`}>
+        <button
+          type="button"
+          onClick={() => setStoryOpen((value) => !value)}
+          aria-expanded={storyOpen}
+          className={toggleButton}
+        >
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold tracking-[0.16em] text-[#A9D9E8]">
+              PERSONALIZED SCIENCE EXPERIENCE
+            </p>
 
-      {/* Future climate outlook */}
-      <FutureClimateOutlook
-        studentProfile={studentProfile}
-        onExplain={onExplain}
-      />
+            <h2 className="mt-1 font-semibold text-white">
+              AI Science Story
+            </h2>
+
+            <p className="mt-1 text-xs text-[#A0AAB7]">
+              Discover your personal science journey
+            </p>
+          </div>
+
+          {storyOpen ? (
+            <ChevronUp className="shrink-0 text-[#A9D9E8]" size={19} />
+          ) : (
+            <ChevronDown className="shrink-0 text-[#A9D9E8]" size={19} />
+          )}
+        </button>
+
+        {storyOpen && (
+          <div className="border-t border-white/[0.08] p-3 sm:p-5">
+            <AIScienceStory
+              studentProfile={studentProfile}
+              temperatureData={temperatureData}
+              birthYearRecord={birthYearRecord}
+              latestRecord={latestRecord}
+              spaceMilestones={SPACE_MILESTONES}
+              environmentalMilestones={ENVIRONMENTAL_MILESTONES}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Expandable Future Climate Outlook */}
+      <div className={`${glassCard} overflow-hidden`}>
+        <button
+          type="button"
+          onClick={() => setFutureOpen((value) => !value)}
+          aria-expanded={futureOpen}
+          className={toggleButton}
+        >
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold tracking-[0.16em] text-[#A9D9E8]">
+              CLIMATE PROJECTIONS
+            </p>
+
+            <h2 className="mt-1 font-semibold text-white">
+              Future Climate Outlook
+            </h2>
+
+            <p className="mt-1 text-xs text-[#A0AAB7]">
+              Explore possible future climate scenarios
+            </p>
+          </div>
+
+          {futureOpen ? (
+            <ChevronUp className="shrink-0 text-[#A9D9E8]" size={19} />
+          ) : (
+            <ChevronDown className="shrink-0 text-[#A9D9E8]" size={19} />
+          )}
+        </button>
+
+        {futureOpen && (
+          <div className="border-t border-white/[0.08] p-3 sm:p-5">
+            <FutureClimateOutlook
+              studentProfile={studentProfile}
+              onExplain={onExplain}
+            />
+          </div>
+        )}
+      </div>
 
     </section>
   )

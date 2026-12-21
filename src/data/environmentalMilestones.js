@@ -1,11 +1,3 @@
-import {
-  Globe,
-  ShieldCheck,
-  Handshake,
-  Factory,
-  Wind,
-} from 'lucide-react'
-
 
 export const ENVIRONMENTAL_MILESTONES = [
   {
@@ -15,7 +7,7 @@ export const ENVIRONMENTAL_MILESTONES = [
     category: 'Global environmental cooperation',
     description:
       'The first major UN conference focused on the human environment. It adopted the Stockholm Declaration and helped establish the United Nations Environment Programme (UNEP).',
-    icon: Globe,
+    icon: 'globe',
     source: 'https://www.un.org/en/conferences/environment/stockholm1972',
     sourceName: 'United Nations',
   },
@@ -26,7 +18,7 @@ export const ENVIRONMENTAL_MILESTONES = [
     category: 'Ozone protection',
     description:
       'Countries adopted an international agreement to phase out substances that damage the ozone layer. It entered into force in 1989.',
-    icon: ShieldCheck,
+    icon: 'atmosphere',
     source: 'https://ozone.unep.org/treaties/montreal-protocol',
     sourceName: 'UNEP Ozone Secretariat',
   },
@@ -37,7 +29,7 @@ export const ENVIRONMENTAL_MILESTONES = [
     category: 'Sustainable development',
     description:
       'The UN Earth Summit brought together representatives from around the world to address environmental protection and sustainable development.',
-    icon: Handshake,
+    icon: 'research',
     source: 'https://www.un.org/conferences/environment/rio1992',
     sourceName: 'United Nations',
   },
@@ -48,7 +40,7 @@ export const ENVIRONMENTAL_MILESTONES = [
     category: 'Climate action',
     description:
       'Countries adopted the Kyoto Protocol, which established legally binding greenhouse-gas reduction targets for industrialized countries and economies in transition.',
-    icon: Factory,
+    icon: 'factory',
     source: 'https://unfccc.int/process-and-meetings/the-kyoto-protocol',
     sourceName: 'UNFCCC',
   },
@@ -59,7 +51,7 @@ export const ENVIRONMENTAL_MILESTONES = [
     category: 'Global climate agreement',
     description:
       'Countries adopted the Paris Agreement, committing to strengthen the global response to climate change and pursue efforts to limit warming to 1.5°C.',
-    icon: Globe,
+    icon: 'earth',
     source: 'https://unfccc.int/process-and-meetings/the-paris-agreement',
     sourceName: 'UNFCCC',
   },
@@ -70,7 +62,7 @@ export const ENVIRONMENTAL_MILESTONES = [
     category: 'Climate protection',
     description:
       'Countries agreed to phase down hydrofluorocarbons (HFCs), powerful greenhouse gases commonly used in refrigeration and air conditioning.',
-    icon: Wind,
+    icon: 'wind',
     source: 'https://ozone.unep.org/treaties/montreal-protocol/kigali-amendment',
     sourceName: 'UNEP Ozone Secretariat',
   },

@@ -1,12 +1,7 @@
 
 import { useState } from 'react'
-import {
-  GraduationCap,
-  CalendarDays,
-  UserRound,
-  CheckCircle2,
-  X,
-} from 'lucide-react'
+import { CheckCircle2, X } from 'lucide-react'
+import EcoIcon from '../icons/EcoIcon'
 
 function StudentProfileForm({
   initialProfile,
@@ -60,7 +55,7 @@ function StudentProfileForm({
     <form onSubmit={handleSubmit} className="space-y-7">
       <div>
         <div className="mb-3 flex items-center gap-2 text-[#A9D9E8]">
-          <UserRound size={17} />
+          <EcoIcon name="profile" size={17} />
           <label className="text-sm font-medium text-white">
             Your name{' '}
             <span className="text-[#737B85]">(Optional)</span>
@@ -78,7 +73,7 @@ function StudentProfileForm({
 
       <div>
         <div className="mb-3 flex items-center gap-2 text-[#A9D9E8]">
-          <GraduationCap size={18} />
+          <EcoIcon name="overview" size={18} />
           <span className="text-sm font-medium text-white">
             Which class are you studying in? *
           </span>
@@ -108,7 +103,7 @@ function StudentProfileForm({
 
       <div>
         <div className="mb-3 flex items-center gap-2 text-[#A9D9E8]">
-          <CalendarDays size={17} />
+          <EcoIcon name="lifetime" size={17} />
           <label className="text-sm font-medium text-white">
             Birth year{' '}
             <span className="text-[#737B85]">(Optional)</span>

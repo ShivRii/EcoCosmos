@@ -1,13 +1,7 @@
 
 import { useEffect, useRef } from 'react'
-import {
-  Activity,
-  ArrowDown,
-  Globe2,
-  Leaf,
-  Thermometer,
-  Wind,
-} from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
+import EcoIcon from '../components/icons/EcoIcon'
 import { getLearningProfile } from '../utils/learningEngine'
 import AQIOverview from '../components/dashboard/AQIOverview'
 import TemperatureOverview from '../components/dashboard/TemperatureOverview'
@@ -42,13 +36,13 @@ function EarthExplorer({ initialSection = 'aqi', studentProfile, onExplain }) {
   const learning = earthLearning[classLevel] || earthLearning[9]
 
   useEffect(() => {
-  if (initialSection === 'temperature') {
-    temperatureRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
-  }
-}, [initialSection])
+    if (initialSection === 'temperature') {
+      temperatureRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }
+  }, [initialSection])
 
   function scrollToSection(section) {
     const target =
@@ -63,20 +57,20 @@ function EarthExplorer({ initialSection = 'aqi', studentProfile, onExplain }) {
   }
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       {/* Earth Explorer Hero */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-white/[0.10] bg-[#101923] p-6 shadow-[0_20px_65px_rgba(0,0,0,0.22)] md:p-9">
+      <section className="relative isolate overflow-hidden rounded-3xl border border-white/[0.10] bg-[#101923] p-5 shadow-[0_20px_65px_rgba(0,0,0,0.22)] sm:p-6 md:p-8">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(83,153,177,0.22),transparent_42%),radial-gradient(ellipse_at_10%_100%,rgba(50,103,91,0.15),transparent_40%),linear-gradient(120deg,#101923,#0b1119_65%,#111c24)]" />
 
         <div className="pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-80 rounded-full border border-[#b9e5ed]/10 bg-[radial-gradient(circle_at_35%_35%,rgba(177,224,233,0.16),rgba(62,120,145,0.08)_45%,transparent_70%)] shadow-[0_0_100px_rgba(107,184,205,0.08)]" />
 
         <div className="relative max-w-3xl">
           <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.24em] text-[#A9D9E8]">
-            <Globe2 size={15} />
+            <EcoIcon name="globe" size={15} />
             EARTH SCIENCE DIVISION
           </div>
 
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#F2F6F8] md:text-4xl">
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[#F2F6F8] md:text-4xl">
             Earth Explorer
           </h1>
 
@@ -85,13 +79,13 @@ function EarthExplorer({ initialSection = 'aqi', studentProfile, onExplain }) {
             air-quality estimates and historical climate records.
           </p>
 
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={() => scrollToSection('aqi')}
               className="flex items-center gap-2 rounded-xl border border-[#B8E5ED]/25 bg-[#A9D9E8]/10 px-4 py-3 text-xs font-medium text-[#D2F0F5] transition hover:border-[#B8E5ED]/45 hover:bg-[#A9D9E8]/15"
             >
-              <Wind size={15} />
+              <EcoIcon name="wind" size={15} />
               Explore air quality
               <ArrowDown size={13} />
             </button>
@@ -101,38 +95,45 @@ function EarthExplorer({ initialSection = 'aqi', studentProfile, onExplain }) {
               onClick={() => scrollToSection('temperature')}
               className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-xs font-medium text-[#D0D9DF] transition hover:bg-white/[0.08]"
             >
-              <Thermometer size={15} />
+              <EcoIcon name="temperature" size={15} />
               Climate records
               <ArrowDown size={13} />
             </button>
           </div>
         </div>
 
-        <div className="relative mt-9 grid grid-cols-2 gap-3 border-t border-white/[0.09] pt-5 sm:grid-cols-3">
-          <div>
+        {/* Responsive information cards */}
+        <div className="relative mt-7 grid grid-cols-2 gap-2.5 border-t border-white/[0.09] pt-5 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
             <div className="flex items-center gap-2 text-[#A9D9E8]">
-              <Activity size={14} />
-              <span className="text-[9px] tracking-[0.15em]">ATMOSPHERE</span>
+              <EcoIcon name="airQuality" size={14} />
+              <span className="text-[9px] font-semibold tracking-[0.15em]">
+                ATMOSPHERE
+              </span>
             </div>
             <p className="mt-2 text-xs text-[#AAB6BF]">
               Air quality observations
             </p>
           </div>
 
-          <div>
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
             <div className="flex items-center gap-2 text-[#A9D9E8]">
-              <Thermometer size={14} />
-              <span className="text-[9px] tracking-[0.15em]">CLIMATE</span>
+              <EcoIcon name="temperature" size={14} />
+              <span className="text-[9px] font-semibold tracking-[0.15em]">
+                CLIMATE
+              </span>
             </div>
             <p className="mt-2 text-xs text-[#AAB6BF]">
               Historical temperature trends
             </p>
           </div>
 
-          <div className="col-span-2 sm:col-span-1">
+          <div className="col-span-2 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 sm:col-span-1">
             <div className="flex items-center gap-2 text-[#A9D9E8]">
-              <Leaf size={14} />
-              <span className="text-[9px] tracking-[0.15em]">OUR PLANET</span>
+              <EcoIcon name="leaf" size={14} />
+              <span className="text-[9px] font-semibold tracking-[0.15em]">
+                OUR PLANET
+              </span>
             </div>
             <p className="mt-2 text-xs text-[#AAB6BF]">
               Science-backed exploration
@@ -142,10 +143,10 @@ function EarthExplorer({ initialSection = 'aqi', studentProfile, onExplain }) {
       </section>
 
       {/* Class-Adaptive Learning Track */}
-      <section className="cosmos-glass cosmos-glass-hover overflow-hidden rounded-2xl p-5 md:p-6">
+      <section className="cosmos-glass cosmos-glass-hover overflow-hidden rounded-2xl p-4 sm:p-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] text-[#A9D9E8]">
-            <Activity size={14} />
+            <EcoIcon name="discovery" size={14} />
             YOUR LEARNING TRACK
           </div>
 
@@ -154,32 +155,36 @@ function EarthExplorer({ initialSection = 'aqi', studentProfile, onExplain }) {
           </span>
         </div>
 
-        <h2 className="mt-5 text-lg font-semibold text-[#F0F4F6] md:text-xl">
-          {learning.title}
-        </h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-[1.4fr_1fr] md:items-center">
+          <div>
+            <h2 className="text-lg font-semibold text-[#F0F4F6] md:text-xl">
+              {learning.title}
+            </h2>
 
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#9AA7B2]">
-          {learning.description}
-        </p>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[#9AA7B2]">
+              {learning.description}
+            </p>
+          </div>
 
-        <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#A9D9E8]/10 bg-[#A9D9E8]/[0.045] p-4">
-          <Leaf size={16} className="mt-0.5 shrink-0 text-[#A9D9E8]" />
-          <p className="text-xs leading-5 text-[#BDD1D9]">
-            <span className="font-semibold text-[#D8EDF2]">
-              Learning focus:
-            </span>{' '}
-            {learning.focus}
-          </p>
+          <div className="flex items-start gap-3 rounded-xl border border-[#A9D9E8]/10 bg-[#A9D9E8]/[0.045] p-3.5 sm:p-4">
+            <EcoIcon name="leaf" size={16} />
+            <p className="text-xs leading-5 text-[#BDD1D9]">
+              <span className="font-semibold text-[#D8EDF2]">
+                Learning focus:
+              </span>{' '}
+              {learning.focus}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Air Quality */}
-      <div ref={aqiRef} className="scroll-mt-8">
+      <div ref={aqiRef} className="scroll-mt-6">
         <AQIOverview />
       </div>
 
       {/* Global Temperature */}
-      <div ref={temperatureRef} className="scroll-mt-8">
+      <div ref={temperatureRef} className="scroll-mt-6">
         <TemperatureOverview onExplain={onExplain} />
       </div>
     </main>

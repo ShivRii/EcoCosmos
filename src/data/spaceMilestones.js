@@ -1,12 +1,3 @@
-import {
-  Telescope,
-  Globe,
-  Orbit,
-  Satellite,
-  Rocket,
-  Target,
-} from 'lucide-react'
-
 
 export const SPACE_MILESTONES = [
   {
@@ -16,7 +7,7 @@ export const SPACE_MILESTONES = [
     category: 'Exoplanet discovery',
     description:
       'NASA launched the Kepler Space Telescope to search for planets orbiting stars beyond our Sun. It helped reveal how common planets are in our galaxy.',
-    icon: Telescope,
+    icon: 'telescope',
     source: 'https://science.nasa.gov/mission/kepler/',
   },
   {
@@ -26,7 +17,7 @@ export const SPACE_MILESTONES = [
     category: 'Mars exploration',
     description:
       'NASA’s Curiosity rover landed in Gale Crater to investigate whether ancient Mars had environments that could support microbial life.',
-    icon: Globe,
+    icon: 'planet',
     source: 'https://science.nasa.gov/mission/msl-curiosity/',
   },
   {
@@ -36,7 +27,7 @@ export const SPACE_MILESTONES = [
     category: 'Deep-space exploration',
     description:
       'New Horizons made the first close flyby of Pluto, revealing detailed views of its surface and moons.',
-    icon: Orbit,
+    icon: 'orbit',
     source: 'https://science.nasa.gov/mission/new-horizons/',
   },
   {
@@ -46,7 +37,7 @@ export const SPACE_MILESTONES = [
     category: 'Planetary exploration',
     description:
       'NASA’s Juno spacecraft entered orbit around Jupiter to investigate its atmosphere, magnetic field and internal structure.',
-    icon: Satellite,
+    icon: 'satellite',
     source: 'https://science.nasa.gov/mission/juno/',
   },
   {
@@ -56,7 +47,7 @@ export const SPACE_MILESTONES = [
     category: 'Mars exploration',
     description:
       'NASA’s Perseverance rover landed in Jezero Crater to study ancient environments and collect rock samples for possible future return to Earth.',
-    icon: Rocket,
+    icon: 'rocket',
     source: 'https://astrobiology.nasa.gov/missions/2020-mars-rover/',
   },
   {
@@ -66,7 +57,7 @@ export const SPACE_MILESTONES = [
     category: 'Space observation',
     description:
       'The James Webb Space Telescope released its first full-colour science images, showing the universe in unprecedented infrared detail.',
-    icon: Telescope,
+    icon: 'discovery',
     source: 'https://science.nasa.gov/mission/webb/webb-mission-timeline/',
   },
   {
@@ -76,7 +67,7 @@ export const SPACE_MILESTONES = [
     category: 'Asteroid research',
     description:
       'NASA’s DART spacecraft intentionally impacted Dimorphos, demonstrating that a spacecraft can change the motion of an asteroid.',
-    icon: Target,
+    icon: 'asteroid',
     source: 'https://science.nasa.gov/mission/Dart/',
   },
   {
@@ -86,7 +77,7 @@ export const SPACE_MILESTONES = [
     category: 'Sample return',
     description:
       'NASA’s OSIRIS-REx mission delivered a sample collected from asteroid Bennu, giving scientists material to study the early solar system.',
-    icon: Orbit,
+    icon: 'earth',
     source: 'https://science.nasa.gov/mission/OSIRIS-REx/',
   },
   {
@@ -96,7 +87,7 @@ export const SPACE_MILESTONES = [
     category: 'Ocean-world exploration',
     description:
       'NASA launched Europa Clipper to investigate whether Jupiter’s icy moon Europa has conditions that could support life.',
-    icon: Rocket,
+    icon: 'space',
     source: 'https://science.nasa.gov/mission/europa-clipper/',
   },
 ]

@@ -1,7 +1,11 @@
 
+import { useState } from 'react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { SPACE_MILESTONES } from '../../data/spaceMilestones'
+import EcoIcon from '../icons/EcoIcon'
 
 function SpaceTimeline({ birthYear }) {
+  const [expandedId, setExpandedId] = useState(null)
   const year = Number(birthYear)
 
   const milestones =
@@ -9,8 +13,12 @@ function SpaceTimeline({ birthYear }) {
       ? SPACE_MILESTONES.filter((item) => item.year >= year)
       : SPACE_MILESTONES
 
+  const toggleMilestone = (id) => {
+    setExpandedId((current) => (current === id ? null : id))
+  }
+
   return (
-    <section className="cosmos-glass cosmos-glass-hover overflow-hidden rounded-2xl p-5 md:p-7">
+    <section className="cosmos-glass cosmos-glass-hover overflow-hidden rounded-2xl p-4 sm:p-5 md:p-7">
       <div>
         <p className="text-[10px] font-semibold tracking-[0.18em] text-[#A9D9E8]">
           HUMANITY'S JOURNEY BEYOND EARTH
@@ -26,49 +34,70 @@ function SpaceTimeline({ birthYear }) {
         </p>
       </div>
 
-      <div className="mt-7">
+      <div className="mt-5">
         {milestones.length > 0 ? (
-          <div className="relative space-y-7 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-px before:bg-[#A9D9E8]/20">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {milestones.map((item) => {
-              const Icon = item.icon
+             
+              const id = `${item.year}-${item.title}`
+              const isExpanded = expandedId === id
 
               return (
                 <article
-                  key={`${item.year}-${item.title}`}
-                  className="relative flex gap-4"
+                  key={id}
+                  className={`cosmos-glass cosmos-glass-hover min-w-0 overflow-hidden rounded-xl transition-all ${
+                    isExpanded ? 'sm:col-span-2' : ''
+                  }`}
                 >
-                  <div className="cosmos-glass relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#A9D9E8]">
-                    <Icon size={16} />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleMilestone(id)}
+                    aria-expanded={isExpanded}
+                    className="flex w-full items-center gap-3 p-3 text-left sm:p-4"
+                  >
+                    <div className="cosmos-glass flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#A9D9E8]">
+                      <EcoIcon name={item.icon} size={17} />
+                    </div>
 
-                  <div className="cosmos-glass cosmos-glass-hover min-w-0 flex-1 rounded-xl p-4 md:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#A9D9E8]">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-semibold text-[#A9D9E8]">
                         {item.date}
-                      </span>
+                      </p>
 
-                      <span className="rounded-full border border-white/[0.10] bg-white/[0.03] px-2.5 py-1 text-[10px] text-[#A0AAB7]">
+                      <h3 className="mt-1 line-clamp-2 text-sm font-semibold text-white">
+                        {item.title}
+                      </h3>
+
+                      <span className="mt-1 inline-block text-[10px] text-[#A0AAB7]">
                         {item.category}
                       </span>
                     </div>
 
-                    <h3 className="mt-3 font-semibold text-white">
-                      {item.title}
-                    </h3>
+                    <span className="shrink-0 text-[#A9D9E8]">
+                      {isExpanded ? (
+                        <ChevronUp size={18} />
+                      ) : (
+                        <ChevronDown size={18} />
+                      )}
+                    </span>
+                  </button>
 
-                    <p className="mt-2 text-sm leading-6 text-[#A0AAB7]">
-                      {item.description}
-                    </p>
+                  {isExpanded && (
+                    <div className="border-t border-white/[0.08] px-4 pb-4 pt-3 sm:px-5">
+                      <p className="text-sm leading-6 text-[#A0AAB7]">
+                        {item.description}
+                      </p>
 
-                    <a
-                      href={item.source}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-3 inline-flex text-xs font-medium text-[#A9D9E8] transition hover:text-white"
-                    >
-                      Explore NASA mission details ↗
-                    </a>
-                  </div>
+                      <a
+                        href={item.source}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-3 inline-flex text-xs font-medium text-[#A9D9E8] transition hover:text-white"
+                      >
+                        Explore NASA mission details ↗
+                      </a>
+                    </div>
+                  )}
                 </article>
               )
             })}
@@ -82,7 +111,7 @@ function SpaceTimeline({ birthYear }) {
         )}
       </div>
 
-      <p className="mt-6 border-t border-white/[0.08] pt-4 text-xs leading-5 text-[#929EAE]">
+      <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs leading-5 text-[#929EAE]">
         Selected historical highlights, not a complete list of
         space exploration events. Dates and mission descriptions
         are based on the linked NASA sources.

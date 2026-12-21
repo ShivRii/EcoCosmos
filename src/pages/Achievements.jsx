@@ -1,18 +1,6 @@
 
-import {
-  BookOpen,
-  Flame,
-  GraduationCap,
-  LockKeyhole,
-  Medal,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Target,
-  Trophy,
-  Mountain,
-  Award,
-} from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
+import EcoIcon from '../components/icons/EcoIcon'
 
 import {
   getQuizHistory,
@@ -24,7 +12,7 @@ const achievements = [
     id: 'first-steps',
     title: 'First Steps',
     description: 'Complete your first daily quiz.',
-    icon: Star,
+    icon: 'achievements',
     target: 1,
     getProgress: (stats) => stats.totalQuizzes,
     requirement: '1 completed quiz',
@@ -33,7 +21,7 @@ const achievements = [
     id: 'curious-mind',
     title: 'Curious Mind',
     description: 'Complete five daily quizzes.',
-    icon: Sparkles,
+    icon: 'ai',
     target: 5,
     getProgress: (stats) => stats.totalQuizzes,
     requirement: '5 completed quizzes',
@@ -42,7 +30,7 @@ const achievements = [
     id: 'dedicated-explorer',
     title: 'Dedicated Explorer',
     description: 'Complete ten daily quizzes.',
-    icon: GraduationCap,
+    icon: 'overview',
     target: 10,
     getProgress: (stats) => stats.totalQuizzes,
     requirement: '10 completed quizzes',
@@ -51,7 +39,7 @@ const achievements = [
     id: 'perfect-score',
     title: 'Perfect Score',
     description: 'Get every answer correct in one quiz.',
-    icon: Target,
+    icon: 'quiz',
     target: 1,
     getProgress: (stats) => stats.perfectQuizzes,
     requirement: '1 perfect quiz',
@@ -60,7 +48,7 @@ const achievements = [
     id: 'perfectionist',
     title: 'Perfectionist',
     description: 'Achieve five perfect quiz scores.',
-    icon: Trophy,
+    icon: 'achievements',
     target: 5,
     getProgress: (stats) => stats.perfectQuizzes,
     requirement: '5 perfect quizzes',
@@ -69,7 +57,7 @@ const achievements = [
     id: 'three-day-streak',
     title: 'Consistent Learner',
     description: 'Maintain a three-day quiz streak.',
-    icon: Flame,
+    icon: 'lifetime',
     target: 3,
     getProgress: (stats) => stats.currentStreak,
     requirement: '3 consecutive days',
@@ -78,7 +66,7 @@ const achievements = [
     id: 'seven-day-streak',
     title: 'Unstoppable',
     description: 'Maintain a seven-day quiz streak.',
-    icon: ShieldCheck,
+    icon: 'achievements',
     target: 7,
     getProgress: (stats) => stats.currentStreak,
     requirement: '7 consecutive days',
@@ -87,7 +75,7 @@ const achievements = [
     id: 'century-club',
     title: 'Century Club',
     description: 'Answer 100 quiz questions.',
-    icon: BookOpen,
+    icon: 'overview',
     target: 100,
     getProgress: (stats) => stats.totalQuestions,
     requirement: '100 questions answered',
@@ -96,14 +84,13 @@ const achievements = [
     id: 'accuracy-ace',
     title: 'Accuracy Ace',
     description: 'Reach 90% accuracy after answering at least 20 questions.',
-    icon: Medal,
+    icon: 'overview',
     target: 90,
     getProgress: (stats) =>
       stats.totalQuestions >= 20 ? stats.accuracy : 0,
     requirement: '90% accuracy and 20 questions',
   },
 ]
-
 
 function AchievementCard({ achievement, stats }) {
   const progress = achievement.getProgress(stats)
@@ -117,8 +104,6 @@ function AchievementCard({ achievement, stats }) {
     100,
     Math.round((progress / achievement.target) * 100)
   )
-
-  const Icon = achievement.icon
 
   return (
     <article
@@ -136,7 +121,7 @@ function AchievementCard({ achievement, stats }) {
               : 'border-white/[0.10] bg-[#263442] text-[#A0ADBA]'
           }`}
         >
-          <Icon size={21} strokeWidth={1.8} />
+          <EcoIcon name={achievement.icon} size={21} />
         </div>
 
         {unlocked ? (
@@ -182,7 +167,6 @@ function AchievementCard({ achievement, stats }) {
   )
 }
 
-
 function Achievements() {
   const stats = getQuizStats()
   const history = getQuizHistory()
@@ -201,22 +185,22 @@ function Achievements() {
     {
       label: 'Quizzes completed',
       value: stats.totalQuizzes,
-      icon: Trophy,
+      icon: 'achievements',
     },
     {
       label: 'Questions answered',
       value: stats.totalQuestions,
-      icon: BookOpen,
+      icon: 'overview',
     },
     {
       label: 'Overall accuracy',
       value: `${stats.accuracy}%`,
-      icon: Target,
+      icon: 'quiz',
     },
     {
       label: 'Current streak',
       value: `${stats.currentStreak} days`,
-      icon: Flame,
+      icon: 'lifetime',
     },
   ]
 
@@ -231,7 +215,7 @@ function Achievements() {
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div>
             <div className="flex items-center gap-2 text-[#B9E5F1]">
-              <Sparkles size={14} />
+              <EcoIcon name="ai" size={14} />
               <p className="text-[10px] font-semibold tracking-[0.22em]">
                 YOUR LEARNING JOURNEY
               </p>
@@ -249,7 +233,7 @@ function Achievements() {
 
           <div className="flex items-center gap-3 rounded-2xl border border-white/[0.12] bg-black/20 px-4 py-3 backdrop-blur-md">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#B9DCEB]/20 bg-[#A9D9E8]/[0.10]">
-              <Award size={21} className="text-[#B9E5F1]" />
+              <EcoIcon name="achievements" size={21} />
             </div>
 
             <div>
@@ -269,31 +253,27 @@ function Achievements() {
 
       {/* Achievement overview */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {summaryStats.map((item) => {
-          const Icon = item.icon
-
-          return (
-            <article
-              key={item.label}
-              className="cosmos-glass cosmos-glass-hover rounded-2xl p-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#B9DCEB]/15 bg-[#A9D9E8]/[0.07]">
-                  <Icon size={17} className="text-[#B9E5F1]" />
-                </div>
-                <Sparkles size={13} className="text-white/20" />
+        {summaryStats.map((item) => (
+          <article
+            key={item.label}
+            className="cosmos-glass cosmos-glass-hover rounded-2xl p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#B9DCEB]/15 bg-[#A9D9E8]/[0.07]">
+                <EcoIcon name={item.icon} size={17} />
               </div>
+              <EcoIcon name="ai" size={13} />
+            </div>
 
-              <p className="mt-3 text-xl font-semibold tabular-nums text-white sm:text-2xl">
-                {item.value}
-              </p>
+            <p className="mt-3 text-xl font-semibold tabular-nums text-white sm:text-2xl">
+              {item.value}
+            </p>
 
-              <p className="mt-1 text-[10px] leading-4 text-[#9EADBC] sm:text-xs">
-                {item.label}
-              </p>
-            </article>
-          )
-        })}
+            <p className="mt-1 text-[10px] leading-4 text-[#9EADBC] sm:text-xs">
+              {item.label}
+            </p>
+          </article>
+        ))}
       </section>
 
       {/* Badge collection */}
@@ -301,7 +281,7 @@ function Achievements() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Medal size={17} className="text-[#B9E5F1]" />
+              <EcoIcon name="achievements" size={17} />
               <h2 className="text-lg font-semibold text-white">
                 Badge Collection
               </h2>
@@ -338,7 +318,7 @@ function Achievements() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#B9DCEB]/15 bg-[#A9D9E8]/[0.07]">
-              <Mountain size={17} className="text-[#B9E5F1]" />
+              <EcoIcon name="lifetime" size={17} />
             </div>
 
             <div>
@@ -359,7 +339,7 @@ function Achievements() {
         {recentHistory.length === 0 ? (
           <div className="px-5 py-9 text-center">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035]">
-              <BookOpen size={19} className="text-[#A9D9E8]" />
+              <EcoIcon name="overview" size={19} />
             </div>
 
             <p className="mt-3 text-sm font-medium text-white">
@@ -379,7 +359,7 @@ function Achievements() {
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035]">
-                    <BookOpen size={16} className="text-[#A9D9E8]" />
+                    <EcoIcon name="overview" size={16} />
                   </div>
 
                   <div className="min-w-0">
@@ -387,7 +367,7 @@ function Achievements() {
                       Daily Quiz
                     </p>
                     <p className="mt-1 text-[10px] text-[#929EAE]">
-                      {item.date} · Class {item.classLevel}
+                      {item.date} Â· Class {item.classLevel}
                     </p>
                   </div>
                 </div>
